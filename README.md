@@ -1,16 +1,39 @@
 # TwinPlay
 
-I wanted an easier way to watch a movie alongside a reaction on Patreon or YouTube.
-They don't always start at the same time, and if I need to get up, I don't want to pause
-two videos separately and lose my place.
+## About me
 
-So I worked on TwinPlay with Copilot, going back and forth on ideas until it could line
-videos up, control them together, and show them side by side or as an overlay. I'm sharing
-it in case it helps somebody else with the same problem.
+I was kinda bummed about having to use two devices to watch a movie and a reaction, so I
+had Copilot help me make this instead. I wanted to watch Patreon videos alongside the movie;
+the idea was for it to work with any streaming service, so hopefully it does!
 
-**A heads-up:** TwinPlay hasn't been tested across real streaming sites. Sites and players
-behave differently and can change, so some videos may not work. It doesn't bypass site
-restrictions or DRM, and it doesn't record or download videos.
+I'll be honest: I haven't fully tested it on every streaming network, including Hulu,
+Netflix, and Amazon Prime. But in my experience it definitely works with YouTube, like
+1000%! Different sites and players can change, though, so your experience may vary.
+TwinPlay doesn't bypass site restrictions or DRM, and it doesn't record or download videos.
+
+My favorite feature is the overlay: I can pop one video in the corner like a reaction
+channel, with the movie behind it, or swap them around. It's pretty cool (I think, at least).
+It could be a little brighter, but honestly it's pretty good for now.
+
+I'm super open to feedback. If you have an issue or it's too hard to use, please
+[let me know on GitHub Issues](https://github.com/SSuperJEB/TwinPlay/issues). I wasn't
+really sure whether this would be a helpful tool or a clunky mess of a user interface.
+I basically tried to vibe code it, but I can always go back and fix things or declutter
+anything that looks crazy.
+
+## What it looks like
+
+These screenshots are from an earlier test build using original generated videos, not movie
+or creator footage. Some controls may look different now.
+
+![TwinPlay overlay with an animated test reaction in the corner](store/screenshots/5-overlay.png)
+*Overlay layout: one test video in the corner of another.*
+
+![TwinPlay showing two generated test videos side by side](store/screenshots/1-synced.png)
+*Side-by-side test videos and the timeline.*
+
+![TwinPlay timeline with two colored sound waves](store/screenshots/3-timeline.png)
+*Timeline and sound waves from the generated test videos.*
 
 ## Download and install
 
