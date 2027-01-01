@@ -1,0 +1,17 @@
+# Build output
+dist/
+unpacked/
+*.zip
+*.crx
+*.pem
+
+# Backups and local files
+*.ico
+*.bak
+*.log
+.env
+.env.*
+node_modules/
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,47 @@
+# TwinPlay privacy policy
+
+Last updated: 1 January 2027
+
+TwinPlay is a browser extension that plays, pauses and seeks two or more videos together.
+**It does not collect, sell or share your data.** TwinPlay has no server, accounts,
+analytics or advertising, and nothing it reads is sent to its developer or to anyone else.
+
+## What TwinPlay reads
+
+- **Web pages in your open tabs**, to find videos when you open TwinPlay or click
+  **Find videos**: the tab's title and address, and each video's position, length, volume
+  and place on the page. TwinPlay then sends play, pause, seek and volume commands to the
+  videos you choose. In those tabs it also listens for your TwinPlay shortcut keys while
+  videos are locked together. It does not record what you type.
+- **Video files you open.** They are played on your computer and are not uploaded.
+- **Audio, for the sound wave.** For files and links played inside TwinPlay this is
+  automatic. For a website, only after you choose to share that tab in the browser's own
+  dialog; the shared picture and sound are shown and measured live. Neither is recorded,
+  saved or sent anywhere. Sharing ends when you stop it or close TwinPlay.
+
+## What TwinPlay saves on your device
+
+Kept in the browser's local extension storage, which is not synced:
+
+- Up to eight recent watches: page or video addresses, file names and sizes, the name of the
+  watch, where you stopped, and each video's timing offset and volume
+- Your video layout, shortcut keys, and whether you have closed the first-run guide
+- The VLC web password, only if you enter one (stored unencrypted)
+
+## Network connections
+
+- A direct video link you paste is loaded from the site that hosts it, and a website link
+  opens in a normal tab. Those sites see the visit as they would any other, under their own
+  privacy policies.
+- TwinPlay connects to VLC's web interface on your own computer (`127.0.0.1:8080`) to see
+  whether VLC is available, and sends your VLC password only there.
+
+## Deleting your data
+
+Use **Delete** or **Clear all** under Recent watches. Removing the extension deletes
+everything it saved.
+
+## Changes and contact
+
+Changes to this policy will be posted on this page with a new date.
+Questions: **[ADD YOUR SUPPORT EMAIL OR SUPPORT PAGE]**

@@ -1,0 +1,361 @@
+// THE SCREENS: the pictures shown inside TwinPlay. Each is either a player of our
+// own, or a live view of a tab you chose to share.
+//
+// draw() is given one entry per card: { id, name, color, player, stream, box }
+
+export function createScreens(box, { onTouch, onError, onStopSharing }) {
+  const figures = new Map(); // id -> the figure on screen
+  let order = [];
+  let widths = {};
+  let preset = 'side';
+  let pip = { width: 30, x: 1, y: 1 };
+  let changed = false;
+  let writing = Promise.resolve();
+  let dragging = null;
+  let sizing = null;
+  let positionFrame = 0;
+  const narrow = matchMedia('(max-width: 600px)');
+  const presetChoice = document.getElementById('screenPreset');
+  const overlayHelp = document.getElementById('overlayHelp');
+  const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+
+  function positionOverlay() {
+    positionFrame = 0;
+    for (const figure of figures.values()) {
+      if (figure.classList.contains('overlay-inset')) continue;
+      const picture = figure.querySelector('.live-frame, video:not(.live)');
+      if (!picture) continue;
+      const figureBounds = figure.getBoundingClientRect();
+      const bounds = picture.getBoundingClientRect();
+      const grip = figure.querySelector('.resize');
+      grip.style.left = `${bounds.right - figureBounds.left - 11}px`;
+      grip.style.top = `${bounds.bottom - figureBounds.top - 11}px`;
+      grip.style.right = 'auto';
+      grip.style.bottom = 'auto';
+    }
+    const base = box.querySelector('.overlay-base .live-frame, .overlay-base video:not(.live)');
+    const inset = box.querySelector('.overlay-inset');
+    if (!base || !inset) return;
+    const bounds = box.getBoundingClientRect();
+    const background = base.getBoundingClientRect();
+    inset.style.width = `${background.width * pip.width / 100}px`;
+    const small = inset.getBoundingClientRect();
+    const x = background.left - bounds.left + Math.max(0, background.width - small.width) * pip.x;
+    const y = background.top - bounds.top + Math.max(0, background.height - small.height) * pip.y;
+    inset.style.left = `${x}px`;
+    inset.style.top = `${y}px`;
+  }
+  function schedulePosition() {
+    if (!positionFrame) positionFrame = requestAnimationFrame(positionOverlay);
+  }
+  new ResizeObserver(schedulePosition).observe(box);
+
+  function orderedIds() {
+    return [...figures.keys()].sort((a, b) => {
+      const ai = order.indexOf(a);
+      const bi = order.indexOf(b);
+      return (ai < 0 ? order.length + a : ai) - (bi < 0 ? order.length + b : bi);
+    });
+  }
+
+  // Until you choose a size, one view gets the whole row and several share it.
+  const widthOf = (id) => widths[id] ??
+    (figures.size === 1 || (preset === 'overlay' && orderedIds()[0] === id) ? 12 : 6);
+
+  function renderLayout() {
+    const ids = orderedIds();
+    const overlay = preset === 'overlay' && ids.length >= 2;
+    presetChoice.value = preset;
+    overlayHelp.hidden = !overlay;
+    box.classList.toggle('overlaid', overlay);
+    box.parentElement.hidden = ids.length === 0;
+    ids.forEach((id, index) => {
+      const figure = figures.get(id);
+      const inset = overlay && index === 1;
+      const base = overlay && index === 0;
+      figure.classList.toggle('overlay-base', overlay && index === 0);
+      figure.classList.toggle('overlay-inset', inset);
+      figure.style.order = index;
+      figure.style.setProperty('--screen-width', preset === 'stack' ? 12 : widthOf(id));
+      figure.style.setProperty('--base-width', widthOf(id));
+      figure.style.setProperty('--pip-width', `${pip.width}%`);
+      // The small overlay is placed with inline styles; a view that stops being it must drop them.
+      if (inset) {
+        const grip = figure.querySelector('.resize');
+        for (const property of ['left', 'top', 'right', 'bottom']) grip.style.removeProperty(property);
+      } else {
+        for (const property of ['left', 'top', 'width']) figure.style.removeProperty(property);
+      }
+      // The small picture is only a picture, so you can drag it anywhere on it.
+      const player = figure.querySelector('video:not(.live)');
+      if (player) player.controls = !inset;
+      figure.querySelector('.move-earlier').disabled = index === 0;
+      figure.querySelector('.move-later').disabled = index === ids.length - 1;
+      figure.querySelector('.smaller').disabled = inset ? pip.width <= 20 : (narrow.matches && !base) || widthOf(id) <= 3;
+      figure.querySelector('.larger').disabled = inset ? pip.width >= 55 : (narrow.matches && !base) || widthOf(id) >= 12;
+    });
+    schedulePosition();
+  }
+  narrow.addEventListener('change', renderLayout);
+
+  function save() {
+    changed = true;
+    const screenLayout = { order: [...order], widths: { ...widths }, preset, pip: { ...pip } };
+    writing = writing.then(() => chrome.storage.local.set({ screenLayout }))
+      .catch((error) => onError(`Couldn’t save the video layout: ${error.message}`));
+  }
+
+  chrome.storage.local.get('screenLayout').then(({ screenLayout }) => {
+    if (changed || !screenLayout) return;
+    if (Array.isArray(screenLayout.order)) {
+      order = [...new Set(screenLayout.order.filter((id) => Number.isSafeInteger(id) && id > 0))];
+    }
+    if (screenLayout.widths && typeof screenLayout.widths === 'object') {
+      for (const [id, width] of Object.entries(screenLayout.widths)) {
+        if (/^[1-9]\d*$/.test(id) && Number.isFinite(width) && width >= 3 && width <= 12) widths[id] = width;
+      }
+    }
+    if (['side', 'stack', 'overlay'].includes(screenLayout.preset)) preset = screenLayout.preset;
+    const stored = screenLayout.pip;
+    if (stored && [stored.width, stored.x, stored.y].every(Number.isFinite)) {
+      pip = { width: clamp(stored.width, 20, 55), x: clamp(stored.x, 0, 1), y: clamp(stored.y, 0, 1) };
+    }
+    renderLayout();
+  }).catch((error) => onError(`Couldn’t load the video layout: ${error.message}`));
+
+  function move(id, target) {
+    if (id === target) return;
+    // Keep unavailable cards in the saved order, so stopping a share doesn't reset it.
+    const all = [...order];
+    for (const key of orderedIds()) if (!all.includes(key)) all.push(key);
+    const after = all.indexOf(id) < all.indexOf(target);
+    all.splice(all.indexOf(id), 1);
+    all.splice(all.indexOf(target) + (after ? 1 : 0), 0, id);
+    const [wasFirst] = orderedIds();
+    order = all;
+    const [first] = orderedIds();
+    // A new background takes over the old one's size.
+    if (preset === 'overlay' && first !== wasFirst) {
+      const sizes = [widths[wasFirst], widths[first]];
+      [first, wasFirst].forEach((key, i) => {
+        if (sizes[i] === undefined) delete widths[key];
+        else widths[key] = sizes[i];
+      });
+    }
+    renderLayout();
+    save();
+  }
+
+  function clearDrag() {
+    for (const figure of figures.values()) figure.classList.remove('drop-target');
+    dragging = null;
+  }
+
+  function addResizing(figure, id) {
+    const grip = figure.querySelector('.resize');
+    grip.onpointerdown = (event) => {
+      const inset = figure.classList.contains('overlay-inset');
+      const base = figure.classList.contains('overlay-base');
+      if (event.button !== 0 || (narrow.matches && !inset && !base)) return;
+      event.preventDefault();
+      const from = inset ? pip.width : preset === 'stack' ? 12 : widthOf(id);
+      const background = box.querySelector('.overlay-base .live-frame, .overlay-base video:not(.live)');
+      sizing = { pointer: event.pointerId, x: event.clientX, y: event.clientY, from, inset,
+        boxWidth: inset && background ? background.getBoundingClientRect().width : box.clientWidth };
+      grip.setPointerCapture(event.pointerId);
+    };
+    grip.onpointermove = (event) => {
+      if (sizing?.pointer !== event.pointerId) return;
+      // Measured from where the drag began, so reflowing views can't make it jump.
+      const across = event.clientX - sizing.x;
+      const down = (event.clientY - sizing.y) * 16 / 9;
+      const travel = Math.abs(across) > Math.abs(down) ? across : down;
+      if (sizing.inset) pip.width = clamp(sizing.from + travel * 100 / sizing.boxWidth, 20, 55);
+      else {
+        if (preset === 'stack') { preset = 'side'; widths = Object.fromEntries(orderedIds().map((key) => [key, 12])); }
+        widths[id] = clamp(sizing.from + travel * 12 / (sizing.boxWidth + 12), 3, 12);
+      }
+      renderLayout();
+    };
+    grip.onpointerup = grip.onpointercancel = grip.onlostpointercapture = () => {
+      if (!sizing) return;
+      const resized = (sizing.inset ? pip.width : widthOf(id)) !== sizing.from;
+      sizing = null;
+      if (resized) save();
+    };
+  }
+
+  function figureFor(video) {
+    let figure = figures.get(video.id);
+    if (!figure) {
+      figure = document.createElement('figure');
+      figure.className = 'screen';
+      figure.innerHTML = `<figcaption>
+        <span class="screen-handle" title="Drag onto another video to move it"></span>
+        <span class="screen-controls">
+          <button class="stop-share" type="button" title="Ends this live view. The sound wave collected so far is kept." hidden>Stop sharing</button>
+          <button class="move-earlier" type="button" title="Move earlier">←</button>
+          <button class="move-later" type="button" title="Move later">→</button>
+          <button class="smaller" type="button" title="Make smaller">−</button>
+          <button class="larger" type="button" title="Make larger">+</button>
+        </span>
+      </figcaption><div class="resize" title="Drag to resize" aria-hidden="true"></div>`;
+      addResizing(figure, video.id);
+      figure.onpointerdown = (event) => {
+        onTouch(video.id);
+        const inset = figure.classList.contains('overlay-inset');
+        const grabbed = event.target.closest('.screen-handle') || (inset && !event.target.closest('button, .resize'));
+        if (event.button !== 0 || !grabbed) return;
+        dragging = { id: video.id, pointer: event.pointerId, target: null, inset,
+          x: event.clientX, y: event.clientY, fromX: pip.x, fromY: pip.y };
+        figure.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      };
+      figure.onpointermove = (event) => {
+        if (!dragging || dragging.pointer !== event.pointerId) return;
+        if (dragging.inset) {
+          const base = box.querySelector('.overlay-base .live-frame, .overlay-base video:not(.live)')?.getBoundingClientRect();
+          const small = figure.getBoundingClientRect();
+          if (!base) return;
+          pip.x = clamp(dragging.fromX + (event.clientX - dragging.x) / Math.max(1, base.width - small.width), 0, 1);
+          pip.y = clamp(dragging.fromY + (event.clientY - dragging.y) / Math.max(1, base.height - small.height), 0, 1);
+          schedulePosition();
+          return;
+        }
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.screen');
+        for (const [id, other] of figures) {
+          other.classList.toggle('drop-target', other === target && id !== video.id);
+        }
+        dragging.target = [...figures].find(([id, other]) => other === target && id !== video.id)?.[0] ?? null;
+      };
+      figure.onpointerup = (event) => {
+        if (!dragging || dragging.pointer !== event.pointerId) return;
+        const target = dragging.target;
+        const inset = dragging.inset;
+        clearDrag();
+        if (inset) { save(); return; }
+        if (target !== null) move(video.id, target);
+      };
+      figure.onpointercancel = clearDrag;
+      figure.onlostpointercapture = clearDrag;
+      figure.querySelector('.stop-share').onclick = () => onStopSharing(video.id);
+      figure.querySelector('.move-earlier').onclick = () => {
+        const ids = orderedIds();
+        const index = ids.indexOf(video.id);
+        if (index > 0) move(video.id, ids[index - 1]);
+      };
+      figure.querySelector('.move-later').onclick = () => {
+        const ids = orderedIds();
+        const index = ids.indexOf(video.id);
+        if (index < ids.length - 1) move(video.id, ids[index + 1]);
+      };
+      for (const [selector, delta] of [['.smaller', -3], ['.larger', 3]]) {
+        figure.querySelector(selector).onclick = () => {
+          if (figure.classList.contains('overlay-inset')) pip.width = clamp(pip.width + delta * 2, 20, 55);
+          else {
+            if (preset === 'stack') { preset = 'side'; widths = Object.fromEntries(orderedIds().map((key) => [key, 12])); }
+            widths[video.id] = clamp(widthOf(video.id) + delta, 3, 12);
+          }
+          renderLayout();
+          save();
+        };
+      }
+      figures.set(video.id, figure);
+      box.append(figure);
+    }
+    return figure;
+  }
+
+  function liveView(figure) {
+    let view = figure.querySelector('video.live');
+    if (!view) {
+      const frame = document.createElement('div');
+      frame.className = 'live-frame';
+      view = document.createElement('video');
+      view.className = 'live';
+      view.muted = true; // the tab itself is already making the sound
+      view.autoplay = true;
+      frame.append(view);
+      figure.append(frame);
+    }
+    return view;
+  }
+
+  function draw(videos) {
+    for (const [id, figure] of figures) {
+      const video = videos.find((each) => each.id === id);
+      if (video?.player || video?.stream) continue;
+      figure.remove();
+      figures.delete(id);
+    }
+
+    for (const video of videos) {
+      if (!video.player && !video.stream) continue;
+      const figure = figureFor(video);
+      figure.style.setProperty('--video', video.color);
+      figure.querySelector('.screen-handle').textContent =
+        video.player ? video.name : `${video.name} · live view of its tab`;
+      const stop = figure.querySelector('.stop-share');
+      stop.hidden = !video.stream;
+      stop.setAttribute('aria-label', `Stop sharing ${video.name}. Its sound wave is kept.`);
+      for (const [selector, label] of [
+        ['.move-earlier', 'Move earlier'], ['.move-later', 'Move later'],
+        ['.smaller', 'Make smaller'], ['.larger', 'Make larger'],
+      ]) figure.querySelector(selector).setAttribute('aria-label', `${label}: ${video.name}`);
+
+      for (const old of figure.querySelectorAll('video')) {
+        if (old !== video.player && !(video.stream && old.classList.contains('live'))) {
+          if (old.classList.contains('live')) old.parentElement.remove();
+          else old.remove();
+        }
+      }
+      if (video.player) {
+        figure.style.setProperty('--player-aspect', (video.player.videoWidth || 16) / (video.player.videoHeight || 9));
+        if (video.player.parentNode !== figure) figure.append(video.player);
+        continue;
+      }
+      const view = liveView(figure);
+      if (view.srcObject !== video.stream) view.srcObject = video.stream;
+      const crop = video.box;
+      const width = crop ? 1 - crop.left - crop.right : 1;
+      const height = crop ? 1 - crop.top - crop.bottom : 1;
+      const frame = view.parentElement;
+      const aspect = (view.videoWidth || 16) * width / ((view.videoHeight || 9) * height);
+      frame.style.setProperty('--aspect', aspect);
+      view.style.width = `${100 / width}%`;
+      view.style.height = `${100 / height}%`;
+      view.style.left = `${crop ? -100 * crop.left / width : 0}%`;
+      view.style.top = `${crop ? -100 * crop.top / height : 0}%`;
+    }
+    renderLayout();
+  }
+
+  function reset() {
+    order = [];
+    widths = {};
+    preset = 'side';
+    pip = { width: 30, x: 1, y: 1 };
+    renderLayout();
+    save();
+  }
+
+  presetChoice.onchange = () => {
+    preset = presetChoice.value;
+    if (preset === 'side') widths = {};
+    renderLayout();
+    save();
+  };
+  document.getElementById('swapViews').onclick = () => {
+    const [background, small] = orderedIds();
+    move(small, background);
+  };
+  for (const button of overlayHelp.querySelectorAll('.pip-corner')) {
+    button.onclick = () => {
+      pip.x = button.dataset.corner.endsWith('right') ? 1 : 0;
+      pip.y = button.dataset.corner.startsWith('bottom') ? 1 : 0;
+      schedulePosition();
+      save();
+    };
+  }
+  return { draw, reset };
+}

@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "TwinPlay - sync videos",
+  "version": "1.4.1",
+  "description": "Line up two or more videos from tabs, files or VLC, then play, pause and seek them together.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Open TwinPlay",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" }
+  },
+  "commands": {
+    "toggle-media-key": {
+      "suggested_key": { "default": "MediaPlayPause" },
+      "global": true,
+      "description": "Play/pause all (keyboard or headset media key)"
+    },
+    "toggle-hotkey": {
+      "suggested_key": { "default": "Ctrl+Shift+9" },
+      "global": true,
+      "description": "Play/pause all from any app"
+    }
+  }
+}
