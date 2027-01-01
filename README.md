@@ -32,7 +32,7 @@ movie or creator footage. Some controls may look different now.
 
 ### 1. Install
 
-1. Download **twinplay-1.4.9.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
+1. Download **twinplay-1.4.10.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
    under **Assets**. Don't choose the source-code zip.
 2. Unzip it to a folder you can keep. The folder you select must directly contain
    `manifest.json`.
@@ -77,6 +77,7 @@ switch which picture is in front. You can resize it or use **Reset layout**.
 
 - **Theme** opens a brightness slider and remembers your choice. **Full screen** expands
   TwinPlay; press **Esc** to exit.
+- Each card shows **Synced**, **Slightly off**, or **Correcting** when its timing can be checked.
 - **+ Add video** adds a card and unlocks sync; **Remove** removes a card and unlocks it.
   **Unlock** pauses and releases the videos.
 - **−10 / +10** skip all locked videos by 10 seconds. Adjust each card's volume or use

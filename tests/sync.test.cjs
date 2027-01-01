@@ -84,4 +84,21 @@ test('drift correction seeks a video that falls far behind', async () => {
   states.get(2).time = 3;
   await sync.update();
   assert.ok(commands.some((command) => command.id === 2 && command.seek === 12));
+  const video = sync.session.videos[1];
+  assert.equal(sync.driftStatus(video), 'Correcting');
+  sync.session.playing = false;
+  video.status.time = 12.5;
+  assert.equal(sync.driftStatus(video), 'Slightly off');
+  video.status.time = 12;
+  assert.equal(sync.driftStatus(video), 'Synced');
+});
+
+test('disconnection messages identify the player and a next step', async () => {
+  const { sync, states } = await setup();
+  sync.session.videos[1].source.kind = 'vlc';
+  states.set(2, null);
+  await sync.update();
+  assert.match(sync.session.message, /VLC.*setup/);
+  assert.match(sync.disconnectMessage({ kind: 'tab' }), /Find videos/);
+  assert.match(sync.disconnectMessage({ kind: 'here', key: 'local:movie:1' }), /Open file/);
 });

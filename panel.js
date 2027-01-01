@@ -286,15 +286,13 @@ function healthOf(video) {
   if (!video.source) return ['idle', 'Empty'];
   if (!status) return ['bad', 'Not responding'];
   if (!session.locked) return ['idle', 'Not locked'];
-  if (!status.seekable) return ['warn', 'Can’t measure'];
-  if (session.playing && !status.ready) return ['bad', 'Buffering'];
+  if (!status.seekable) return ['warn', 'Can’t check sync'];
+  if (session.playing && !status.ready) return ['warn', 'Waiting for video'];
   if (!sync.hasContentNow(video)) {
     return ['idle', session.position + video.offset < 0 ? 'Starts later' : 'Finished'];
   }
-  const off = Math.abs(status.time - (session.position + video.offset));
-  if (off < 0.35) return ['good', 'In sync'];
-  if (off < 1.5) return ['warn', `Catching up, ${off.toFixed(1)}s`];
-  return ['bad', `Out by ${off.toFixed(1)}s`];
+  const state = sync.driftStatus(video);
+  return [state === 'Synced' ? 'good' : 'warn', state];
 }
 
 // Under each timeline lane: what its sound wave should be showing, and what to try
@@ -341,10 +339,10 @@ function timelineNotes() {
   return chosenVideos().flatMap((video) => {
     const { status } = video;
     let text = '';
-    if (!status) text = 'isn’t responding. Open its tab or app, press play there, then click “Find videos”.';
+    if (!status) text = sync.disconnectMessage(video.source);
     else if (!status.seekable) text = 'only allows play and pause, so it has no timeline.';
     else if (!(status.duration < 1e9)) text = 'has no fixed length (a live stream?), so it has no timeline.';
-    return text ? [{ color: video.color, text: `${nameOf(video)} ${text}` }] : [];
+    return text ? [{ color: video.color, text: !status ? `${nameOf(video)}: ${text}` : `${nameOf(video)} ${text}` }] : [];
   });
 }
 
@@ -354,6 +352,7 @@ function describeView(video) {
   if (!source) {
     return { help: 'Open a video file or paste a direct video link to watch it here. Websites open in their own tab.' };
   }
+  if (!status) return { help: sync.disconnectMessage(source) };
   if (source.kind === 'vlc') return { help: 'Plays in VLC. TwinPlay controls it but can’t show it or draw its sound wave.' };
   if (source.kind === 'app') return { help: 'Plays in its own app. TwinPlay can’t show it or draw its sound wave.' };
   if (source.kind === 'here') {

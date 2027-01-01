@@ -30,6 +30,7 @@ export function createVideo() {
     status: null,          // latest time, duration, paused, and so on
     offset: 0,
     shouldBePlaying: false,
+    correctingUntil: 0,
   };
 }
 
@@ -44,6 +45,24 @@ export function isReady() {
 
 // Some Windows apps don't say where they are, so they can only play and pause.
 export const videosWithTimeline = () => chosenVideos().filter((video) => video.status?.seekable);
+
+export function disconnectMessage(source) {
+  if (source.kind === 'vlc') return 'VLC isn’t responding. Check the VLC setup below.';
+  if (source.kind === 'app') return 'This app isn’t responding. Open the app again.';
+  if (source.kind === 'here') {
+    return source.key?.startsWith('local:')
+      ? 'This file isn’t responding. Choose “Open file” again.'
+      : 'This video isn’t responding. Open its link again.';
+  }
+  return 'This video tab isn’t responding. Click “Find videos” to choose it again.';
+}
+
+export function driftStatus(video) {
+  if (!video.status?.seekable || !session.locked) return null;
+  if (session.playing && Date.now() < video.correctingUntil) return 'Correcting';
+  return Math.abs(video.status.time - (session.position + video.offset)) < 0.35
+    ? 'Synced' : 'Slightly off';
+}
 
 // The earliest and latest positions where at least one video has something to show.
 export function timelineRange() {
@@ -93,7 +112,8 @@ export async function lock() {
   await sendToAll({ pause: true });
   await Promise.all(chosenVideos().map((video) => send(video, video.source.kind === 'app' ? {} : { speed: 1 })));
   if (!isReady()) {
-    session.message = 'One of the videos is not responding. Click “Find videos”.';
+    const missing = chosenVideos().find((video) => !video.status);
+    session.message = missing ? disconnectMessage(missing.source) : 'Choose at least two videos first.';
     return;
   }
 
@@ -102,6 +122,7 @@ export async function lock() {
   session.position = first ? first.status.time : 0;
   for (const video of chosenVideos()) {
     video.offset = video.status.seekable ? video.status.time - session.position : 0;
+    video.correctingUntil = 0;
   }
   session.locked = true;
   session.playing = false;
@@ -257,12 +278,13 @@ export async function update() {
     }
     await Promise.all(videos.filter((video) => video.status && !video.status.paused)
       .map((video) => send(video, { pause: true })));
-    session.message = 'Lost a video. Holding the others; reopen it. If needed, use “Find videos” and line them up again.';
   }
   let replaced = false;
   for (const video of videos.filter((video) => !video.status)) {
     replaced = (await reconnect(video)) || replaced;
   }
+  const missing = videos.find((video) => !video.status);
+  if (missing) session.message = disconnectMessage(missing.source);
 
   if (!session.locked || !isReady()) return;
   if (session.recovering) {
@@ -287,7 +309,6 @@ async function reconnect(video) {
       return Boolean(await send(video));
     }
   }
-  session.message = 'Lost a video. Reopen it; if needed, use “Find videos” and line them up again.';
   return false;
 }
 
@@ -381,10 +402,12 @@ async function correctDrift(video, normalSpeed) {
   const timing = TIMING[video.source.kind];
 
   if (Math.abs(ahead) > timing.seekIfOffBy) {
-    await send(video, { seek: timeWithinVideo(video, target) });
+    const status = await send(video, { seek: timeWithinVideo(video, target) });
+    if (status && !status.error) video.correctingUntil = Date.now() + Math.max(1000, timing.reactionTime);
     waitForPlayersToCatchUp();
   } else if (Math.abs(ahead) > timing.adjustSpeedIfOffBy) {
-    await send(video, { speed: normalSpeed * (ahead > 0 ? 0.92 : 1.08) });
+    const status = await send(video, { speed: normalSpeed * (ahead > 0 ? 0.92 : 1.08) });
+    if (status && !status.error) video.correctingUntil = Date.now() + Math.max(1000, timing.reactionTime);
   } else if (video.status.speed !== normalSpeed && video.source.kind !== 'app') {
     await send(video, { speed: normalSpeed });
   }
