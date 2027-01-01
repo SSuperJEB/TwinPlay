@@ -53,12 +53,18 @@ Drag resizing follows the pointer continuously; **Reset layout** restores the de
 
 ## Use
 
+For example, to watch a movie with a reaction, add one to each card. Tap the same line of
+dialogue in both with **Tap to sync**, or use **Jump to** to match an on-screen timer and
+click **Lock sync**. Press **Space** to pause or play both, and adjust each card's volume.
+Choose **Overlay** under Layout to put the reaction over the movie.
+
 1. Click **Open file**, or paste a video link into each card and press Enter. Direct video
    links play inside TwinPlay; other links open in a new tab and fill the card.
    If a website's video doesn't start by itself, press play on it.
 2. Or, for videos you already have open: press play on each once, click **Find videos** and pick
    one per card (**+ Add video** for a third or fourth).
 3. Line them up (below), then **Space** plays and pauses everything. Get up whenever you like.
+   If a tab is lost, open and play it again, then click **Find videos**.
 
 ### Lining up
 
@@ -89,6 +95,9 @@ If the reactor pauses or cuts the movie, line up again after that point.
   It is approximate, and disappears when TwinPlay closes or you change that video. Other
   sounds in a shared tab are included, and a muted tab gives a flat line.
   Audio and waveform data stay in memory and aren't saved or uploaded.
+  Choose **Full**, **Compact**, or **Hidden** in the timeline header to control its size.
+  Compact keeps draggable bars and warnings; Hidden leaves just the header so you can
+  bring it back. The choice is remembered on this device.
 - **V** swaps the volumes, so you can switch between hearing the movie and the reaction.
 - Locked videos are saved under **Recent watches**. Click **Resume** to reopen them where you
   stopped, or click a name to change it.

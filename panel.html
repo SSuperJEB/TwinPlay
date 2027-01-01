@@ -25,11 +25,11 @@
     <button id="dismissGuide" class="quiet">Got it</button>
   </div>
   <ol id="guideSteps">
-    <li><b>Add two videos.</b> In each card below, paste a link or click <b>Open file</b>. Already open in tabs? Press play on each, then <b>Find videos</b>.</li>
-    <li><b>Line them up.</b> Click <b>Tap to sync</b> and tap when you hear the same line in each. Or drag a timeline bar until they match, then click <b>Lock sync</b>.</li>
-    <li><b>Watch.</b> The big play button, or <kbd data-key="toggle">Space</kbd>, plays and pauses both.</li>
+    <li><b>Add your videos.</b> For a movie and a reaction, paste each link or choose <b>Open file</b>. For open tabs, play each first, click <b>Find videos</b> and select one per card.</li>
+    <li><b>Line them up.</b> Use <b>Tap to sync</b> on the same line of dialogue in each, or use <b>Jump to</b> to match an on-screen timer and click <b>Lock sync</b>.</li>
+    <li><b>Watch together.</b> <kbd data-key="toggle">Space</kbd> plays or pauses both. Each card has its own volume; choose <b>Overlay</b> under Layout to put one picture over the other.</li>
   </ol>
-  <p class="guide-note">Find videos refreshes the list of open videos. Tab sharing is optional for sync, but helps show website videos side by side here and draw their sound waves.</p>
+  <p class="guide-note">Tab sharing is optional for sync; use it for website live views and sound waves. If a tab is lost, open and play it, then click <b>Find videos</b> again. Choose <b>Compact</b> or <b>Hidden</b> in the timeline header to make more room.</p>
 </section>
 
 <div id="screenLayout" hidden>
@@ -89,6 +89,11 @@
     <div>
       <h2>Timeline and sound wave</h2>
       <p class="hint">One lane per video. Drag a bar until matching loud moments line up. The white line is now.</p>
+    </div>
+    <div class="segmented timeline-view" role="group" aria-label="Timeline display">
+      <button type="button" data-timeline-view="full" aria-pressed="true">Full</button>
+      <button type="button" data-timeline-view="compact" aria-pressed="false">Compact</button>
+      <button type="button" data-timeline-view="hidden" aria-pressed="false">Hidden</button>
     </div>
     <div class="segmented" role="group" aria-label="Zoom">
       <button data-zoom="0" aria-pressed="true">Whole video</button>

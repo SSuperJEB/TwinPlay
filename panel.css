@@ -110,6 +110,12 @@ section, details { background: var(--surface); border-radius: 14px; padding: 14p
 .segmented button { background: transparent; color: var(--soft); font-size: 12px; padding: 4px 10px; }
 .segmented button[aria-pressed=true] { background: var(--raised); color: var(--text); }
 .timeline-head .hint { font-size: 12px; }
+#timeline[data-view=hidden] .timeline-head { margin-bottom: 0; }
+#timeline[data-view=hidden] :is(.timeline-head .hint, [aria-label="Zoom"], .stage, .notes) { display: none; }
+#timeline[data-view=compact] .timeline-head .hint { display: none; }
+#timeline[data-view=compact] .track { height: 36px; }
+#timeline[data-view=compact] .lane + .lane { margin-top: 6px; }
+#timeline[data-view=compact] .wave-state:not([data-level=warn]) { display: none; }
 .stage { position: relative; min-height: 64px; padding-top: 16px; }
 .stage .empty { padding: 4px 0 20px; text-align: center; }
 .lane + .lane { margin-top: 12px; }

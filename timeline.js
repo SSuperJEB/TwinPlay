@@ -172,6 +172,9 @@ export function createTimeline(box, { onSeek, onShift, formatTime }) {
 
   return {
     draw,
+    refresh() {
+      draw(model);
+    },
     setZoom(seconds) {
       zoom = seconds;
       draw(model);

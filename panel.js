@@ -810,6 +810,30 @@ const timeline = createTimeline(element('timeline'), {
   }),
 });
 
+let timelineViewChanged = false;
+let timelineViewWriting = Promise.resolve();
+function setTimelineView(view) {
+  element('timeline').dataset.view = view;
+  for (const button of document.querySelectorAll('[data-timeline-view]')) {
+    button.ariaPressed = String(button.dataset.timelineView === view);
+  }
+  timeline.refresh();
+}
+for (const button of document.querySelectorAll('[data-timeline-view]')) {
+  button.onclick = () => {
+    timelineViewChanged = true;
+    const view = button.dataset.timelineView;
+    setTimelineView(view);
+    timelineViewWriting = timelineViewWriting.then(() => chrome.storage.local.set({ timelineView: view }))
+      .catch((error) => say(`Couldn’t save the timeline display: ${error.message}`));
+  };
+}
+chrome.storage.local.get('timelineView').then(({ timelineView }) => {
+  if (!timelineViewChanged && ['full', 'compact', 'hidden'].includes(timelineView)) {
+    setTimelineView(timelineView);
+  }
+}).catch((error) => say(`Couldn’t load the timeline display: ${error.message}`));
+
 element('vlcPassword').onchange = () => {
   settings.vlcPassword = element('vlcPassword').value;
   chrome.storage.local.set({ vlcPassword: settings.vlcPassword });
@@ -826,7 +850,7 @@ for (const type of ['keydown', 'keyup']) {
     const action = shortcuts.actionFor(event.code);
     if (!action || event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.target.matches('input, select')) return;
-    if (event.target.closest('.screen-controls, .screen-layout-head, #overlayHelp, #guide, #shortcuts, .keys, #watchSection')) return;
+    if (event.target.closest('.screen-controls, .screen-layout-head, #overlayHelp, #guide, #shortcuts, .keys, #watchSection, .timeline-view')) return;
     // Before locking, a focused player keeps its own Space and arrow keys.
     if (event.target.matches('video') && !session.locked && action !== 'tap') return;
     event.preventDefault(); // also stops Space from "clicking" the focused button
