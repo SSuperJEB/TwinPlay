@@ -32,7 +32,7 @@ movie or creator footage. Some controls may look different now.
 
 ### 1. Install
 
-1. Download **twinplay-1.4.5.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
+1. Download **twinplay-1.4.6.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
    under **Assets**. Don't choose the source-code zip.
 2. Unzip it to a folder you can keep. The folder you select must directly contain
    `manifest.json`.
@@ -101,8 +101,10 @@ switch which picture is in front. You can resize it or use **Reset layout**.
 - If a video disconnects while locked, TwinPlay tries to pause the others and reconnect.
   Once it returns, the videos stay paused until you press Play. If it doesn't return, use
   **Find videos** and line them up again. Some players may not respond.
-- **Support report** creates a local snapshot without video titles, links, file names,
-  passwords or watch history. Review it before sharing; it isn't sent automatically.
+- **Support report** helps when you're asking for help. Click **Generate report** for a
+  short summary that stays on your computer; nothing is uploaded or sent. It leaves out
+  video names, links, file names, passwords and watch history. Read it, then copy and
+  share it only if you're asking for help.
 - **How it works** opens the in-app guide and button explanations.
 
 | Default key | What it does |
@@ -130,9 +132,16 @@ shortcut in your browser's extension shortcut settings.
   **Tap to sync** or the card controls instead.
 - **The videos drift:** match a clear line or timer, adjust **−0.1 / +0.1**, and line them
   up again after a reaction pauses or skips. Timing depends on the player.
-- **A file won't play:** try a format the browser supports or use VLC. In VLC's advanced
-  preferences enable the Web interface and set its Lua HTTP password, restart VLC, enter the
-  password under **VLC** in TwinPlay, then click **Find videos**.
+- **A file won't play:** you can open it in VLC instead. This lets TwinPlay play, pause and
+  move through the file in VLC on your computer. The picture stays in VLC; TwinPlay can't
+  show it or draw its sound wave.
+
+  1. In VLC, open **Tools → Preferences**. Under **Show settings**, choose **All**.
+  2. Under **Interface → Main interfaces**, tick **Web** to let TwinPlay control VLC.
+  3. Under **Interface → Main interfaces → Lua**, find **Lua HTTP** and set its password.
+     Click **Save**, then close and reopen VLC.
+  4. Open your movie file in VLC. In TwinPlay, open **VLC**, enter the same password,
+     click **Find videos**, and choose **VLC player** on a video card.
 - **Updating:** close TwinPlay, replace the extracted files with the new release, press
   **Reload** on its extensions-page card, reload the video tabs, and reopen TwinPlay.
 

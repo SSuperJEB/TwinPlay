@@ -480,8 +480,8 @@ async function findVideos() {
   if (session.locked && !isReady()) await stopSync();
 
   element('helperText').textContent = others.helperRunning
-    ? 'Other Windows apps: helper connected ✔'
-    : 'Other Windows apps: double-click Start-Helper.cmd, then “Find videos”.';
+    ? 'Other Windows apps: connected. Click “Find videos” and choose an app on a video card.'
+    : 'To control another Windows video app, double-click Start-Helper.cmd in the TwinPlay folder, then click “Find videos”. The video stays in its own app.';
   element('helperText').hidden = !settings.helper;
   session.message = available.length > 0
     ? `Found ${available.length} video${available.length === 1 ? '' : 's'}. Choose one in each card.`
