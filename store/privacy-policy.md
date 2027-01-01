@@ -25,7 +25,7 @@ Kept in the browser's local extension storage, which is not synced:
 
 - Up to eight recent watches: page or video addresses, file names and sizes, the name of the
   watch, where you stopped, and each video's timing offset and volume
-- Your video layout, timeline display, shortcut keys, and whether you have closed the first-run guide
+- Your video layout, timeline display, theme, shortcut keys, and whether you have closed the first-run guide
 - The VLC web password, only if you enter one (stored unencrypted)
 
 ## Network connections

@@ -13,7 +13,7 @@ TwinPlay doesn't bypass site restrictions or DRM, and it doesn't record or downl
 
 My favorite feature is the overlay: I can pop one video in the corner like a reaction
 channel, with the movie behind it, or swap them around. It's pretty cool (I think, at least).
-It could be a little brighter, but honestly it's pretty good for now.
+I thought it could be a little brighter, so there are now Dark, Dim, and Light themes.
 
 I'm super open to feedback. If you have an issue or it's too hard to use, please
 [let me know on GitHub Issues](https://github.com/SSuperJEB/TwinPlay/issues). I wasn't
@@ -40,7 +40,7 @@ or creator footage. Some controls may look different now.
 TwinPlay isn't in an extension store yet. You'll load it into Edge or Chrome yourself:
 
 1. Open the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest) and
-   download **twinplay-1.4.3.zip** under Assets. Don't pick the source-code zip.
+   download **twinplay-1.4.4.zip** under Assets. Don't pick the source-code zip.
 2. Unzip it into a folder you can keep. The folder you select must directly contain
    `manifest.json`; don't delete or move it after installing.
 3. Open `edge://extensions` in Edge or `chrome://extensions` in Chrome.
@@ -89,7 +89,7 @@ the background and small picture. **Reset layout** puts the views back. The sepa
 
 ### The timeline and sound wave
 
-Each video gets a timeline lane. Drag a bar until matching moments line up; the white line
+Each video gets a timeline lane. Drag a bar until matching moments line up; the line marked "now"
 shows now. The sound wave is a rough picture of loudness, not a pre-made map of the whole
 video: it builds only as you play. Files played inside TwinPlay draw it automatically;
 website videos need tab sharing and audio. It stays in memory and isn't uploaded.
@@ -107,6 +107,7 @@ you can bring it back; TwinPlay remembers your choice.
 - **Recent watches** can save a locked session so you can **Resume** it later. Reopen local
   files first; TwinPlay doesn't keep file access. **Clear all** removes the saved watches.
 - **How it works** opens the in-app guide, including an explanation of the buttons.
+- **Theme** switches between Dark, Dim, and Light and remembers your choice.
 
 | Default key | What it does |
 |---|---|

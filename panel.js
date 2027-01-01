@@ -18,6 +18,9 @@ import { formatTime, parseTime } from './time.js';
 const element = (id) => document.getElementById(id);
 
 const COLORS = ['#ff8a70', '#5cd6f0', '#d9a0ff', '#ffd166'];
+const LIGHT_COLORS = ['#a12c1b', '#00647a', '#703898', '#785100'];
+let currentTheme = 'dark';
+const colorFor = (id) => (currentTheme === 'light' ? LIGHT_COLORS : COLORS)[(id - 1) % COLORS.length];
 
 const cards = new Map(); // video -> its card on screen
 const sharing = new Set(); // videos waiting on the share dialog
@@ -54,7 +57,7 @@ const nameOf = (video) => `Video ${session.videos.indexOf(video) + 1}`;
 function addCard() {
   const video = sync.createVideo();
   video.id = ++cardCount;
-  video.color = COLORS[(video.id - 1) % COLORS.length];
+  video.color = colorFor(video.id);
   session.videos.push(video);
   const card = element('cardTemplate').content.firstElementChild.cloneNode(true);
   card.style.setProperty('--video', video.color);
@@ -324,10 +327,10 @@ function waveState(video) {
   if (status.paused) {
     return heard
       ? state('info', 'Paused. Drag a bar until matching loud moments sit one above the other.')
-      : state('info', 'Nothing drawn yet: this video hasn’t played here. Press play and bars appear behind the white line.');
+      : state('info', 'Nothing drawn yet: this video hasn’t played here. Press play and bars appear behind the now line.');
   }
   if (!heard) {
-    return state('info', 'Listening. Bars should appear behind the white line in a few seconds; if the video is buffering, wait for it.');
+    return state('info', 'Listening. Bars should appear behind the now line in a few seconds; if the video is buffering, wait for it.');
   }
   return state('good', 'Drawing. Only the parts you’ve played have bars.');
 }
@@ -809,6 +812,29 @@ const timeline = createTimeline(element('timeline'), {
     await save();
   }),
 });
+
+let themeChanged = false;
+let themeWriting = Promise.resolve();
+function setTheme(theme) {
+  currentTheme = theme;
+  document.documentElement.dataset.theme = theme;
+  element('theme').value = theme;
+  for (const [video, card] of cards) {
+    video.color = colorFor(video.id);
+    card.style.setProperty('--video', video.color);
+  }
+  draw();
+}
+element('theme').onchange = (event) => {
+  themeChanged = true;
+  const theme = event.target.value;
+  setTheme(theme);
+  themeWriting = themeWriting.then(() => chrome.storage.local.set({ theme }))
+    .catch((error) => say(`Couldn’t save the theme: ${error.message}`));
+};
+chrome.storage.local.get('theme').then(({ theme }) => {
+  if (!themeChanged && ['dark', 'dim', 'light'].includes(theme)) setTheme(theme);
+}).catch((error) => say(`Couldn’t load the theme: ${error.message}`));
 
 let timelineViewChanged = false;
 let timelineViewWriting = Promise.resolve();
