@@ -1,7 +1,7 @@
 # Store listing (Chrome Web Store / Microsoft Edge Add-ons)
 
 ## Name
-TwinPlay
+TwinPlay - sync videos
 
 ## Summary (132 characters max; also the manifest description)
 Line up two or more videos from tabs, files or VLC, then play, pause and seek them together.
@@ -22,7 +22,8 @@ keeps them together, so one key plays, pauses and skips both.
 - Drag views to rearrange or resize them, choose side-by-side, stacked or overlay layouts,
   or go full screen
 - Swap which video is loud with one key, and choose your own shortcuts
-- Pick up where you left off from Recent watches
+- Pick up where you left off, save sync presets and bookmark moments
+- Adjust theme brightness and generate an optional local troubleshooting report
 
 Good to know
 - Websites play in their own tabs. TwinPlay controls them but does not embed or download them.
@@ -36,6 +37,9 @@ Good to know
 - Nothing is recorded or uploaded. No account, ads or tracking.
 
 ## Screenshots (1280 x 800, in `screenshots/`)
+These use generated test footage and show an earlier build. Review or replace them before
+submission so the store listing accurately represents the current interface.
+
 1. `1-synced.png`: Two videos playing in sync inside TwinPlay
 2. `2-guide.png`: Three steps to get started
 3. `3-timeline.png`: Line videos up on the timeline
@@ -54,8 +58,8 @@ Runs TwinPlay's own packaged functions in tabs to find video elements, control p
 volume, and listen for the sync shortcut keys in the linked video tabs.
 
 **storage**
-Saves recent watches, video layout, shortcut keys, first-run guide state and the optional VLC
-password on the device.
+Saves recent watches, presets, bookmarks, video layout, timeline view, brightness, shortcut
+keys, first-run guide state and the optional VLC password on the device.
 
 **Host permission (`<all_urls>`)**
 Users pick videos on any website, so TwinPlay cannot list sites in advance. It needs access to
@@ -73,7 +77,7 @@ the store's form and answer from `privacy-policy.md`; tick the certifications th
 sold, not used for unrelated purposes and not used for creditworthiness.
 
 **Privacy policy URL**
-[PUBLISH `privacy-policy.md` AT A PUBLIC URL AND PUT IT HERE]
+https://github.com/SSuperJEB/TwinPlay/blob/main/store/privacy-policy.md
 
 ## Notes for reviewers
 1. Open TwinPlay from the toolbar. It opens in its own window.
@@ -82,3 +86,21 @@ sold, not used for unrelated purposes and not used for creditworthiness.
 3. Click **Lock sync**, then the large play button.
 To test tabs: play a video on any web page, click **Find videos** and choose it on a card.
 Tab sharing is optional and starts only from **Show here + sound wave**. No account is needed.
+
+## Submission checklist (do not submit until reviewed)
+
+1. Register with the [Chrome Web Store](https://developer.chrome.com/docs/webstore/register/)
+   (one-time registration fee; check the current amount during signup) and/or
+   [Microsoft Edge Partner Center](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/create-dev-account)
+   (no Edge program registration fee). Complete any account verification.
+2. Choose a support/contact email you can monitor and verify it where required. Do not put
+   someone else's email in the listing.
+3. Use the public privacy policy URL above. Review the permission explanations and privacy
+   answers above against the actual package and each store's current questions.
+4. Review the five 1280 × 800 test-footage screenshots above; replace any that no longer
+   represent the interface. Chrome requires at least one; Edge accepts up to six.
+5. Upload `dist/twinplay-1.4.8.zip` in the
+   [Chrome dashboard](https://chrome.google.com/webstore/devconsole) and/or
+   [Edge Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/public/login).
+   Complete the listing, support details, privacy forms and reviewer notes, then review
+   everything yourself before choosing whether to submit.

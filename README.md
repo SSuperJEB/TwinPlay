@@ -32,7 +32,7 @@ movie or creator footage. Some controls may look different now.
 
 ### 1. Install
 
-1. Download **twinplay-1.4.7.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
+1. Download **twinplay-1.4.8.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
    under **Assets**. Don't choose the source-code zip.
 2. Unzip it to a folder you can keep. The folder you select must directly contain
    `manifest.json`.
@@ -132,15 +132,16 @@ shortcut in your browser's extension shortcut settings.
   **Tap to sync** or the card controls instead.
 - **The videos drift:** match a clear line or timer, adjust **−0.1 / +0.1**, and line them
   up again after a reaction pauses or skips. Timing depends on the player.
-- **A file won't play:** you can open it in VLC instead. This lets TwinPlay play, pause and
-  move through the file in VLC on your computer. The picture stays in VLC; TwinPlay can't
-  show it or draw its sound wave.
+- **A file won't play:** VLC (originally VideoLAN Client) is a free video player that may
+  be able to play it. TwinPlay can control a video already open in VLC, but the picture
+  stays in VLC and there's no sound wave in TwinPlay. Setting names may vary by VLC version:
 
   1. In VLC, open **Tools → Preferences**. Under **Show settings**, choose **All**.
   2. Under **Interface → Main interfaces**, tick **Web** to let TwinPlay control VLC.
-  3. Under **Interface → Main interfaces → Lua**, find **Lua HTTP** and set its password.
+  3. Under **Interface → Main interfaces → Lua**, find **Lua HTTP** and set a new password
+     you don't use elsewhere. TwinPlay saves this password on your computer without encryption.
      Click **Save**, then close and reopen VLC.
-  4. Open your movie file in VLC. In TwinPlay, open **VLC**, enter the same password,
+  4. Open and play your movie file in VLC. In TwinPlay, open **VLC**, enter the same password,
      click **Find videos**, and choose **VLC player** on a video card.
 - **Updating:** close TwinPlay, replace the extracted files with the new release, press
   **Reload** on its extensions-page card, reload the video tabs, and reopen TwinPlay.

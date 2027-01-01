@@ -173,16 +173,18 @@
   <pre id="supportText" aria-live="polite"></pre>
 </details>
 
-<details>
+<details class="vlc-help">
   <summary id="otherApps">VLC and other apps</summary>
-  <p>If a movie file won't play in your browser, you can open it in VLC instead. These steps let TwinPlay play, pause, and move through the file in VLC on this computer. The picture stays in VLC: TwinPlay can't show it or draw its sound wave.</p>
+  <p>VLC (originally VideoLAN Client) is a free video player. If a movie file won't play in your browser, try opening it in VLC. TwinPlay can control a video that's already open in VLC, but the picture stays in VLC and there's no sound wave in TwinPlay.</p>
+  <p>To connect them, follow these steps. The setting names may look a little different in your version of VLC.</p>
   <ol>
-    <li>In VLC, open <b>Tools → Preferences</b>. Under <b>Show settings</b>, choose <b>All</b> to see more settings.</li>
-    <li>Under <b>Interface → Main interfaces</b>, tick <b>Web</b>. This lets TwinPlay control VLC on your computer.</li>
-    <li>Under <b>Interface → Main interfaces → Lua</b>, find <b>Lua HTTP</b> and set its password. Click <b>Save</b>, then close and reopen VLC.</li>
-    <li>Open your movie file in VLC. Enter the same password below, then click <b>Find videos</b> in TwinPlay and choose <b>VLC player</b> on a video card.</li>
+    <li>In VLC, open <b>Tools → Preferences</b>. Under <b>Show settings</b>, choose <b>All</b>.</li>
+    <li>Open <b>Interface → Main interfaces</b> and tick <b>Web</b>.</li>
+    <li>Under <b>Main interfaces → Lua</b>, find <b>Lua HTTP</b> and set a new password you don't use elsewhere. Click <b>Save</b>, then restart VLC.</li>
+    <li>Open and play your file in VLC. Enter the same password below, click <b>Find videos</b>, and choose <b>VLC player</b> on a video card.</li>
   </ol>
-  <label>VLC password <input id="vlcPassword" type="password" placeholder="Password you set in VLC" aria-label="VLC web password"></label>
+  <label class="vlc-password">VLC password <input id="vlcPassword" type="password" placeholder="Password you set in VLC" aria-label="VLC web password"></label>
+  <p class="hint">TwinPlay saves this password on your computer without encryption.</p>
   <p id="helperText" hidden></p>
 </details>
 

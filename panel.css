@@ -249,5 +249,7 @@ section, details { background: var(--surface); border-radius: 14px; padding: 14p
 #shortcutList button { min-width: 110px; font-weight: 600; }
 .global-keys { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 #supportText { white-space: pre-wrap; overflow-wrap: anywhere; }
+.vlc-password { display: block; margin-bottom: 6px; }
+.vlc-help > p + p { margin-top: 8px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
