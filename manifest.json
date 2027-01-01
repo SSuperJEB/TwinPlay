@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TwinPlay - sync videos",
-  "version": "1.4.6",
+  "version": "1.4.7",
   "description": "Line up two or more videos from tabs, files or VLC, then play, pause and seek them together.",
   "icons": {
     "16": "icons/icon16.png",

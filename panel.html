@@ -15,13 +15,16 @@
   <button id="add" class="quiet">+ Add video</button>
   <button id="arrange" class="quiet" title="Put each browser video in its own window">Side by side</button>
   <button id="help" class="quiet">How it works</button>
-  <label class="theme-choice">Theme
-    <select id="theme" aria-label="Theme">
-      <option value="dark">Dark</option>
-      <option value="dim">Dim</option>
-      <option value="light">Light</option>
-    </select>
-  </label>
+  <details class="theme-choice">
+    <summary>Theme</summary>
+    <div class="theme-menu">
+      <span>Light</span>
+      <div class="theme-slider-row">
+        <input id="theme" type="range" min="0" max="100" step="any" value="0" aria-label="Theme brightness" aria-valuetext="0%">
+      </div>
+      <span>Dark</span>
+    </div>
+  </details>
 </header>
 
 <p id="message" role="status"></p>
@@ -39,7 +42,7 @@
   <p class="guide-note">Tab sharing is optional for sync; use it for website live views and sound waves. If a player disconnects, TwinPlay tries to hold the others and reconnect. If needed, use <b>Find videos</b> and line them up again. Choose <b>Compact</b> or <b>Hidden</b> in the timeline header to make more room. For help, generate a local <b>Support report</b> below.</p>
   <h3 class="guide-buttons-title">What the buttons do</h3>
   <ul class="guide-buttons">
-    <li><b>Theme</b> — choose Dark, Dim, or Light; TwinPlay remembers your choice.</li>
+    <li><b>Theme</b> — open the menu and move the brightness slider; TwinPlay remembers your choice.</li>
     <li><b>Find videos</b> — refreshes the list of open videos and available players; choose one on each card.</li>
     <li><b>+ Add video</b> — adds another video card and unlocks sync.</li>
     <li><b>Side by side</b> — arranges your selected browser tabs in separate windows.</li>

@@ -30,9 +30,9 @@
 }
 :root[data-theme=light] {
   color-scheme: light;
-  --ground: #f4f4f7;
-  --surface: #fff;
-  --raised: #e8e9ee;
+  --ground: #f4efe4;
+  --surface: #fffaf1;
+  --raised: #ebe4d8;
   --line: #898b99;
   --text: #20212b;
   --soft: #4e5060;
@@ -73,7 +73,14 @@ kbd { font: 600 11px/1 "Segoe UI", sans-serif; background: var(--raised); border
 
 header { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .theme-choice { display: flex; align-items: center; gap: 6px; color: var(--soft); }
-.theme-choice select { width: auto; }
+header .theme-choice { position: relative; display: block; margin: 0; padding: 0; background: transparent; }
+.theme-choice summary { padding: 6px 12px; border-radius: 8px; }
+.theme-choice summary:hover { background: var(--hover); }
+.theme-menu { position: absolute; z-index: 20; right: 0; top: 100%; display: grid; justify-items: center; gap: 6px; padding: 10px 12px; color: #20212b; background: #f9f8f5; border: 1px solid #898b99; border-radius: 8px; box-shadow: 0 6px 18px #0006; }
+.theme-slider-row { display: flex; align-items: stretch; gap: 8px; height: 110px; }
+.theme-menu input[type=range] { appearance: none; writing-mode: vertical-lr; direction: rtl; width: 18px; height: 110px; margin: 0; border: 1px solid #6b7890; border-radius: 9px; background: linear-gradient(to top, #286bd7 var(--level, 0%), #fff var(--level, 0%)); }
+.theme-menu input[type=range]::-webkit-slider-thumb { appearance: none; width: 22px; height: 12px; border: 1px solid #31496c; border-radius: 6px; background: #fff; cursor: grab; }
+.theme-menu input[type=range]:focus-visible { outline-color: #1453b3; }
 #message { min-height: 1.45em; margin: 6px 0 10px; color: var(--soft); }
 section, details { background: var(--surface); border-radius: 14px; padding: 14px; margin-top: 12px; }
 #tapPanel { margin: 0 0 12px; }
@@ -162,7 +169,7 @@ section, details { background: var(--surface); border-radius: 14px; padding: 14p
 .lane-name { flex: 1; min-width: 0; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lane-now { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .track { position: relative; height: 62px; background: var(--ground); border-radius: 8px; overflow: hidden; }
-.bar { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--video) 13%, var(--raised)); border: 1px solid color-mix(in srgb, var(--video) 55%, var(--ground)); border-radius: 8px; cursor: grab; touch-action: none; }
+.bar { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--video) var(--bar-tint, 13%), var(--raised)); border: 1px solid color-mix(in srgb, var(--video) 55%, var(--ground)); border-radius: 8px; cursor: grab; touch-action: none; }
 .waveform { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .dragging .bar { cursor: grabbing; background: color-mix(in srgb, var(--video) 30%, var(--raised)); }
 .ticks { position: absolute; inset: 0; pointer-events: none; }

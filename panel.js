@@ -20,7 +20,8 @@ const element = (id) => document.getElementById(id);
 const COLORS = ['#ff8a70', '#5cd6f0', '#d9a0ff', '#ffd166'];
 const LIGHT_COLORS = ['#a12c1b', '#00647a', '#703898', '#785100'];
 let currentTheme = 'dark';
-const colorFor = (id) => (currentTheme === 'light' ? LIGHT_COLORS : COLORS)[(id - 1) % COLORS.length];
+let videoColors = COLORS;
+const colorFor = (id) => videoColors[(id - 1) % videoColors.length];
 
 const cards = new Map(); // video -> its card on screen
 const sharing = new Set(); // videos waiting on the share dialog
@@ -853,7 +854,7 @@ element('supportReport').onclick = () => {
   const videos = chosenVideos();
   const lines = [
     `TwinPlay ${chrome.runtime.getManifest().version}`,
-    `Theme: ${currentTheme}`,
+    `Brightness: ${element('theme').value}%`,
     `Sync: ${session.recovering ? 'recovering' : session.buffering ? 'buffering' : session.locked ? 'locked' : 'unlocked'}`,
     `Playback: ${session.playing ? 'playing' : 'paused'}`,
     `Selected videos: ${videos.length}`,
@@ -894,25 +895,87 @@ const timeline = createTimeline(element('timeline'), {
 
 let themeChanged = false;
 let themeWriting = Promise.resolve();
-function setTheme(theme) {
+const savedThemes = { dark: 0, dim: 7.5, light: 100 };
+function mixThemeColor(first, last, amount) {
+  return first.map((value, index) => value * (1 - amount) + last[index] * amount);
+}
+function rgb(hex) {
+  return [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+}
+function luminance(color) {
+  return color.map((value) => value / 255)
+    .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+}
+function contrast(first, second) {
+  const [high, low] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (high + 0.05) / (low + 0.05);
+}
+function cssColor(color) {
+  return `rgb(${color.map((value) => value.toFixed(2)).join(', ')})`;
+}
+function readableColor(color, backgrounds, foreground) {
+  let result = color;
+  for (let amount = 0; amount <= 1; amount += 0.01) {
+    result = mixThemeColor(color, foreground, Math.min(amount, 1));
+    if (backgrounds.every((background) => contrast(result, background) >= 4.55)) return result;
+  }
+  return foreground;
+}
+function setTheme(brightness) {
+  const amount = brightness / 100;
+  const spread = Math.max(0, Math.min(1, Math.max((0.3 - amount) / 0.3, (amount - 0.7) / 0.3)));
+  const center = mixThemeColor(rgb('#1a1a22'), rgb('#fffaf1'), amount);
+  const colors = [
+    ['#101015', '#f4efe4'], ['#1a1a22', '#fffaf1'], ['#262631', '#ebe4d8'],
+  ].map(([first, last]) => mixThemeColor(center, mixThemeColor(rgb(first), rgb(last), amount), spread));
+  const black = [0, 0, 0];
+  const white = [255, 255, 255];
+  const minimumContrast = (foreground) => Math.min(...colors.map((color) => contrast(foreground, color)));
+  const foreground = minimumContrast(black) > minimumContrast(white) ? black : white;
+  const theme = foreground === black ? 'light' : 'dim';
   currentTheme = theme;
-  document.documentElement.dataset.theme = theme;
-  element('theme').value = theme;
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  ['--ground', '--surface', '--raised'].forEach((name, index) =>
+    root.style.setProperty(name, cssColor(colors[index])));
+  const darkText = foreground === black;
+  const adjusted = (hex) => readableColor(rgb(hex), colors, foreground);
+  const text = adjusted(darkText ? '#20212b' : '#f1f0f6');
+  const soft = adjusted(darkText ? '#4e5060' : '#d1cfdd');
+  root.style.setProperty('--text', cssColor(text));
+  root.style.setProperty('--soft', cssColor(soft));
+  for (const [name, dark, light] of [
+    ['--good', '#6fe08a', '#17703a'], ['--warn', '#ffc95c', '#835400'],
+    ['--bad', '#ff6f7d', '#ae213e'], ['--accent', '#b9f55a', '#436e09'],
+  ]) root.style.setProperty(name, cssColor(adjusted(darkText ? light : dark)));
+  root.style.setProperty('--on-accent', darkText ? '#fff' : '#000');
+  root.style.setProperty('--accent-hover', getComputedStyle(root).getPropertyValue('--accent'));
+  root.style.setProperty('--playhead', cssColor(foreground));
+  root.style.setProperty('--on-playhead', darkText ? '#fff' : '#000');
+  root.style.setProperty('--bar-tint', `${13 * spread}%`);
+  videoColors = (darkText ? LIGHT_COLORS : COLORS).map((color) => cssColor(adjusted(color)));
+  element('theme').value = brightness;
+  element('theme').style.setProperty('--level', `${brightness}%`);
+  element('theme').setAttribute('aria-valuetext', `${brightness}%`);
   for (const [video, card] of cards) {
     video.color = colorFor(video.id);
     card.style.setProperty('--video', video.color);
   }
   draw();
 }
-element('theme').onchange = (event) => {
+element('theme').oninput = (event) => {
   themeChanged = true;
-  const theme = event.target.value;
-  setTheme(theme);
-  themeWriting = themeWriting.then(() => chrome.storage.local.set({ theme }))
+  const brightness = Number(event.target.value);
+  setTheme(brightness);
+  const theme = currentTheme;
+  themeWriting = themeWriting.then(() => chrome.storage.local.set({ theme, brightness }))
     .catch((error) => say(`Couldn’t save the theme: ${error.message}`));
 };
-chrome.storage.local.get('theme').then(({ theme }) => {
-  if (!themeChanged && ['dark', 'dim', 'light'].includes(theme)) setTheme(theme);
+chrome.storage.local.get(['theme', 'brightness']).then(({ theme, brightness }) => {
+  if (themeChanged) return;
+  if (Number.isFinite(brightness) && brightness >= 0 && brightness <= 100) setTheme(brightness);
+  else if (Object.hasOwn(savedThemes, theme)) setTheme(savedThemes[theme]);
 }).catch((error) => say(`Couldn’t load the theme: ${error.message}`));
 
 let timelineViewChanged = false;

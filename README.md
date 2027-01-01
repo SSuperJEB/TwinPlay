@@ -18,7 +18,7 @@ doesn't bypass site restrictions or DRM, and it doesn't record or download video
 
 The overlay is my favorite: pop one video in the corner like a reaction channel, or swap
 them around. It's pretty cool (I think, at least). I thought it could be a little brighter,
-so there are Dark, Dim, and Light themes now.
+so now you can adjust the theme's brightness.
 
 I'm super open to feedback! I basically tried to vibe code this, and I'm not sure whether
 it's a helpful tool or a clunky mess of a user interface. If anything is confusing or
@@ -32,7 +32,7 @@ movie or creator footage. Some controls may look different now.
 
 ### 1. Install
 
-1. Download **twinplay-1.4.6.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
+1. Download **twinplay-1.4.7.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
    under **Assets**. Don't choose the source-code zip.
 2. Unzip it to a folder you can keep. The folder you select must directly contain
    `manifest.json`.
@@ -75,7 +75,7 @@ switch which picture is in front. You can resize it or use **Reset layout**.
 <details>
 <summary><b>More controls, sharing, and sound wave</b></summary>
 
-- **Theme** chooses Dark, Dim, or Light and remembers your choice. **Full screen** expands
+- **Theme** opens a brightness slider and remembers your choice. **Full screen** expands
   TwinPlay; press **Esc** to exit.
 - **+ Add video** adds a card and unlocks sync; **Remove** removes a card and unlocks it.
   **Unlock** pauses and releases the videos.
