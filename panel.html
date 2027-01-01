@@ -36,7 +36,7 @@
     <li><b>Line them up.</b> Use <b>Tap to sync</b> on the same line of dialogue in each, or use <b>Jump to</b> to match an on-screen timer and click <b>Lock sync</b>.</li>
     <li><b>Watch together.</b> <kbd data-key="toggle">Space</kbd> plays or pauses both. Each card has its own volume; choose <b>Overlay</b> under Layout to put one picture over the other.</li>
   </ol>
-  <p class="guide-note">Tab sharing is optional for sync; use it for website live views and sound waves. If a tab is lost, open and play it, then click <b>Find videos</b> again. Choose <b>Compact</b> or <b>Hidden</b> in the timeline header to make more room.</p>
+  <p class="guide-note">Tab sharing is optional for sync; use it for website live views and sound waves. If a player disconnects, TwinPlay tries to hold the others and reconnect. If needed, use <b>Find videos</b> and line them up again. Choose <b>Compact</b> or <b>Hidden</b> in the timeline header to make more room. For help, generate a local <b>Support report</b> below.</p>
   <h3 class="guide-buttons-title">What the buttons do</h3>
   <ul class="guide-buttons">
     <li><b>Theme</b> — choose Dark, Dim, or Light; TwinPlay remembers your choice.</li>
@@ -52,6 +52,7 @@
     <li><b>Jump to</b> — enter a time and press Enter to move that card's video; while locked, it pauses and changes its alignment.</li>
     <li><b>Show here + sound wave</b> — shares the selected website tab for a live view and sound wave; sharing is optional.</li>
     <li><b>Remove</b> — removes that card and unlocks sync.</li>
+    <li><b>Sync preset and bookmarks</b> — under Recent watches, save an alignment or named moment for a watch.</li>
   </ul>
 </section>
 
@@ -163,6 +164,13 @@
 </section>
 
 <details>
+  <summary>Support report</summary>
+  <p class="hint">A local snapshot without video titles, addresses, file names, passwords or watch history. Review it before sharing.</p>
+  <button id="supportReport" type="button">Generate report</button>
+  <pre id="supportText" aria-live="polite"></pre>
+</details>
+
+<details>
   <summary id="otherApps">VLC and other apps</summary>
   <p>In VLC, open Tools → Preferences, choose <b>All</b> under Show settings, then Interface → Main interfaces
     and tick <b>Web</b>. Under Main interfaces → Lua, set a <b>Lua HTTP password</b>. Restart VLC, enter that
@@ -214,6 +222,17 @@
     <span class="watch-time"></span>
     <button class="resume">Resume</button>
     <button class="forget quiet">Delete</button>
+    <details class="bookmarks">
+      <summary>Sync preset and bookmarks</summary>
+      <p class="hint">Save this pair's current alignment as a preset. Resume the watch before applying it.</p>
+      <button class="preset-save" type="button">Save sync preset</button>
+      <button class="preset-apply" type="button">Apply preset</button>
+      <button class="preset-delete quiet" type="button">Delete preset</button>
+      <p class="hint">Resume this watch first, then save or jump to a moment in its shared timeline.</p>
+      <input class="bookmark-name" maxlength="60" aria-label="Bookmark name" placeholder="Name this moment">
+      <button class="bookmark-add" type="button">Save moment</button>
+      <div class="bookmark-list"></div>
+    </details>
   </li>
 </template>
 

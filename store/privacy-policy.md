@@ -23,8 +23,9 @@ analytics or advertising, and nothing it reads is sent to its developer or to an
 
 Kept in the browser's local extension storage, which is not synced:
 
-- Up to eight recent watches: page or video addresses, file names and sizes, the name of the
-  watch, where you stopped, and each video's timing offset and volume
+- Up to eight recent unpinned watches, plus up to 20 watches with saved sync presets: page or
+  video addresses, file names and sizes, watch names, positions, timing offsets, volume levels,
+  and any bookmark names and positions you save
 - Your video layout, timeline display, theme, shortcut keys, and whether you have closed the first-run guide
 - The VLC web password, only if you enter one (stored unencrypted)
 
@@ -35,6 +36,11 @@ Kept in the browser's local extension storage, which is not synced:
   privacy policies.
 - TwinPlay connects to VLC's web interface on your own computer (`127.0.0.1:8080`) to see
   whether VLC is available, and sends your VLC password only there.
+
+## Support report
+
+The optional Support report displays a local, manually generated snapshot without video
+titles, addresses, file names, passwords or watch history. It is not sent automatically.
 
 ## Deleting your data
 

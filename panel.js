@@ -8,7 +8,7 @@ import { settings, findTabVideos, findVideosInTab, findOtherVideos } from './sou
 import { hookKeys } from './page.js';
 import { createTimeline } from './timeline.js';
 import { isTapping, tapInstructions, startTapping, tap, cancelTapping } from './tap.js';
-import { listWatches, rememberWatch, renameWatch, deleteWatch, clearWatches } from './watches.js';
+import { listWatches, rememberWatch, renameWatch, deleteWatch, clearWatches, addBookmark, deleteBookmark, savePreset, deletePreset } from './watches.js';
 import { createWaveforms } from './waveform.js';
 import { createPlayer, releasePlayers, isVideoLink } from './players.js';
 import { createScreens } from './screens.js';
@@ -518,13 +518,76 @@ async function showWatches() {
     row.dataset.id = watch.id;
     const name = row.querySelector('.watch-name');
     name.value = watch.name;
-    name.onchange = () => renameWatch(watch.id, name.value);
+    name.onchange = () => inOrder(() => renameWatch(watch.id, name.value));
     row.querySelector('.watch-time').textContent = formatTime(watch.position);
     row.querySelector('.resume').onclick = () => resume(watch.id);
-    row.querySelector('.forget').onclick = async () => {
+    row.querySelector('.forget').onclick = () => inOrder(async () => {
       await deleteWatch(watch.id);
       await showWatches();
+    });
+    const activeWatch = () => session.locked && isReady()
+      && chosenVideos().map((video) => video.source.key).join(' | ') === watch.id;
+    const refreshDetails = async () => {
+      await showWatches();
+      const updated = [...element('watches').children].find((item) => item.dataset.id === watch.id);
+      if (updated) updated.querySelector('.bookmarks').open = true;
     };
+    row.querySelector('.preset-save').textContent = watch.preset ? 'Replace sync preset' : 'Save sync preset';
+    row.querySelector('.preset-apply').hidden = !watch.preset;
+    row.querySelector('.preset-delete').hidden = !watch.preset;
+    row.querySelector('.preset-save').onclick = () => inOrder(async () => {
+      if (!activeWatch()) { say('Resume this watch before saving a preset.'); return; }
+      await savePreset(watch.id, chosenVideos().map((video) => video.offset));
+      await refreshDetails();
+      say('Sync preset saved.');
+    });
+    row.querySelector('.preset-apply').onclick = () => inOrder(async () => {
+      if (!activeWatch()) { say('Resume this watch before applying its preset.'); return; }
+      if (watch.preset.offsets.length !== chosenVideos().length) {
+        say('This preset does not match the selected videos.');
+        return;
+      }
+      await sync.restore(watch.preset.offsets, session.position);
+      await save();
+      say('Preset applied. Press Play to continue.');
+    });
+    row.querySelector('.preset-delete').onclick = () => inOrder(async () => {
+      await deletePreset(watch.id);
+      await refreshDetails();
+      say('Sync preset deleted.');
+    });
+    row.querySelector('.bookmark-add').onclick = () => inOrder(async () => {
+      if (!activeWatch()) { say('Resume this watch before saving a bookmark.'); return; }
+      const input = row.querySelector('.bookmark-name');
+      const label = input.value.trim();
+      if (!label) { say('Give the bookmark a name first.'); return; }
+      await addBookmark(watch.id, { id: crypto.randomUUID(), name: label, position: session.position });
+      await refreshDetails();
+      say('Bookmark saved.');
+    });
+    const list = row.querySelector('.bookmark-list');
+    for (const bookmark of watch.bookmarks ?? []) {
+      const item = document.createElement('div');
+      const jump = document.createElement('button');
+      jump.type = 'button';
+      jump.textContent = `${bookmark.name} · ${formatTime(bookmark.position)}`;
+      jump.onclick = () => inOrder(async () => {
+        if (!activeWatch()) { say('Resume this watch before using its bookmarks.'); return; }
+        await sync.jumpTo(bookmark.position);
+      });
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'quiet';
+      remove.textContent = 'Delete';
+      remove.setAttribute('aria-label', `Delete bookmark ${bookmark.name}`);
+      remove.onclick = () => inOrder(async () => {
+        await deleteBookmark(watch.id, bookmark.id);
+        await refreshDetails();
+        say('Bookmark deleted.');
+      });
+      item.append(jump, remove);
+      list.append(item);
+    }
     return row;
   }));
 }
@@ -785,6 +848,22 @@ async function showGlobalKeys() {
 showGlobalKeys();
 window.addEventListener('focus', showGlobalKeys);
 element('globalKeys').onclick = () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+
+element('supportReport').onclick = () => {
+  const videos = chosenVideos();
+  const lines = [
+    `TwinPlay ${chrome.runtime.getManifest().version}`,
+    `Theme: ${currentTheme}`,
+    `Sync: ${session.recovering ? 'recovering' : session.buffering ? 'buffering' : session.locked ? 'locked' : 'unlocked'}`,
+    `Playback: ${session.playing ? 'playing' : 'paused'}`,
+    `Selected videos: ${videos.length}`,
+    ...videos.map((video, index) => {
+      const status = video.status;
+      return `Video ${index + 1}: type=${video.source.kind}, responding=${Boolean(status)}, seekable=${Boolean(status?.seekable)}, ready=${Boolean(status?.ready)}, sharing=${Boolean(waveforms.isCapturing(video))}`;
+    }),
+  ];
+  element('supportText').textContent = lines.join('\n');
+};
 
 element('dismissGuide').onclick = () => {
   element('guide').hidden = true;

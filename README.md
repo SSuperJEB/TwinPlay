@@ -32,7 +32,7 @@ movie or creator footage. Some controls may look different now.
 
 ### 1. Install
 
-1. Download **twinplay-1.4.4.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
+1. Download **twinplay-1.4.5.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
    under **Assets**. Don't choose the source-code zip.
 2. Unzip it to a folder you can keep. The folder you select must directly contain
    `manifest.json`.
@@ -93,8 +93,16 @@ switch which picture is in front. You can resize it or use **Reset layout**.
   automatically; websites need tab sharing and audio. The wave stays in memory and isn't
   uploaded. Zoom with **2 minutes** or **20 seconds**, or choose **Full**, **Compact**, or
   **Hidden** in the timeline header; Hidden leaves the header so you can bring it back.
-- **Recent watches** can save a locked session for **Resume**. Reopen local files first;
-  TwinPlay doesn't keep file access. **Clear all** removes the saved watches.
+- **Recent watches** saves a locked session for **Resume**. Reopen local files first;
+  TwinPlay doesn't keep file access. Open **Sync preset and bookmarks** to save an alignment
+  for that pair or mark a moment. Resume that watch before applying either. Saving a preset
+  keeps the watch beyond the eight most recent; otherwise old watches and their bookmarks
+  may be removed. **Clear all** removes watches, presets and bookmarks.
+- If a video disconnects while locked, TwinPlay tries to pause the others and reconnect.
+  Once it returns, the videos stay paused until you press Play. If it doesn't return, use
+  **Find videos** and line them up again. Some players may not respond.
+- **Support report** creates a local snapshot without video titles, links, file names,
+  passwords or watch history. Review it before sharing; it isn't sent automatically.
 - **How it works** opens the in-app guide and button explanations.
 
 | Default key | What it does |

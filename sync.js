@@ -19,6 +19,7 @@ export const session = {
   locked: false,    // true once the offsets have been recorded
   playing: false,   // what the user wants, even if a video is still buffering
   buffering: false, // true while we hold everything for a slow video
+  recovering: false, // a lost player must return before resuming
   ignorePlayerChangesUntil: 0,
   message: '',      // shown to the user
 };
@@ -105,6 +106,7 @@ export async function lock() {
   session.locked = true;
   session.playing = false;
   session.buffering = false;
+  session.recovering = false;
   session.message = 'Locked! Space now controls everything.';
   waitForPlayersToCatchUp();
 }
@@ -113,6 +115,7 @@ export function unlock() {
   session.locked = false;
   session.playing = false;
   session.buffering = false;
+  session.recovering = false;
 }
 
 // Bring back offsets saved earlier.
@@ -120,6 +123,7 @@ export async function restore(offsets, position) {
   chosenVideos().forEach((video, i) => { video.offset = offsets[i]; });
   session.locked = true;
   session.playing = false;
+  session.recovering = false;
   await jumpTo(position);
   session.message = 'Restored where you left off.';
 }
@@ -129,6 +133,7 @@ export async function lockAt(position) {
   session.locked = true;
   session.playing = false;
   session.buffering = false;
+  session.recovering = false;
   await jumpTo(position);
   session.message = 'Lined up and locked. Press Space to watch.';
 }
@@ -239,13 +244,35 @@ export async function update() {
   const secondsPassed = (Date.now() - lastUpdate) / 1000;
   lastUpdate = Date.now();
 
+  const videos = chosenVideos();
+  await Promise.all(videos.map((video) => send(video)));
+  if (session.locked && videos.some((video) => !video.status)) {
+    if (!session.recovering) {
+      const current = videos.filter((video) => video.status && hasContentNow(video));
+      const leader = leaderOf(current);
+      if (leader && session.playing && !session.buffering) session.position = leader.status.time - leader.offset;
+      session.playing = false;
+      session.buffering = false;
+      session.recovering = true;
+    }
+    await Promise.all(videos.filter((video) => video.status && !video.status.paused)
+      .map((video) => send(video, { pause: true })));
+    session.message = 'Lost a video. Holding the others; reopen it. If needed, use “Find videos” and line them up again.';
+  }
   let replaced = false;
-  await Promise.all(chosenVideos().map(async (video) => {
-    if (await send(video)) return;
+  for (const video of videos.filter((video) => !video.status)) {
     replaced = (await reconnect(video)) || replaced;
-  }));
+  }
 
   if (!session.locked || !isReady()) return;
+  if (session.recovering) {
+    await jumpTo(session.position);
+    if (isReady()) {
+      session.recovering = false;
+      session.message = 'Videos reconnected and paused. Press Play to continue.';
+    }
+    return;
+  }
   if (replaced) await jumpTo(session.position);
   else if (session.playing) await keepPlayingInSync(secondsPassed);
   else await watchWhilePaused();
@@ -254,13 +281,13 @@ export async function update() {
 // Reloading a page creates a new video player, so go and find it again.
 async function reconnect(video) {
   if (video.source.kind === 'tab') {
-    const found = (await findTabVideos()).find((v) => v.tabId === video.source.tabId && v.duration);
-    if (found) {
-      video.source = found;
+    const matches = (await findTabVideos()).filter((v) => v.tabId === video.source.tabId && v.duration);
+    if (matches.length === 1) {
+      video.source = matches[0];
       return Boolean(await send(video));
     }
   }
-  session.message = 'Lost one of the videos. Reload it, then click “Find videos”.';
+  session.message = 'Lost a video. Reopen it; if needed, use “Find videos” and line them up again.';
   return false;
 }
 
