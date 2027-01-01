@@ -914,11 +914,11 @@ function contrast(first, second) {
 function cssColor(color) {
   return `rgb(${color.map((value) => value.toFixed(2)).join(', ')})`;
 }
-function readableColor(color, backgrounds, foreground) {
+function readableColor(color, backgrounds, foreground, minimum = 4.55) {
   let result = color;
   for (let amount = 0; amount <= 1; amount += 0.01) {
     result = mixThemeColor(color, foreground, Math.min(amount, 1));
-    if (backgrounds.every((background) => contrast(result, background) >= 4.55)) return result;
+    if (backgrounds.every((background) => contrast(result, background) >= minimum)) return result;
   }
   return foreground;
 }
@@ -940,6 +940,8 @@ function setTheme(brightness) {
   ['--ground', '--surface', '--raised'].forEach((name, index) =>
     root.style.setProperty(name, cssColor(colors[index])));
   const darkText = foreground === black;
+  root.style.setProperty('--line', cssColor(readableColor(colors[1], colors, foreground, 3.4)));
+  root.style.setProperty('--hover', cssColor(mixThemeColor(colors[2], darkText ? white : black, 0.1)));
   const adjusted = (hex) => readableColor(rgb(hex), colors, foreground);
   const text = adjusted(darkText ? '#20212b' : '#f1f0f6');
   const soft = adjusted(darkText ? '#4e5060' : '#d1cfdd');
@@ -976,6 +978,7 @@ chrome.storage.local.get(['theme', 'brightness']).then(({ theme, brightness }) =
   if (themeChanged) return;
   if (Number.isFinite(brightness) && brightness >= 0 && brightness <= 100) setTheme(brightness);
   else if (Object.hasOwn(savedThemes, theme)) setTheme(savedThemes[theme]);
+  else setTheme(0);
 }).catch((error) => say(`Couldn’t load the theme: ${error.message}`));
 
 let timelineViewChanged = false;

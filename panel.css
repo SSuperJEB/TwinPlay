@@ -4,7 +4,7 @@
   --ground: #101015;
   --surface: #1a1a22;
   --raised: #262631;
-  --line: #353543;
+  --line: #757580;
   --text: #f1f0f6;
   --soft: #aba9bb;
   --accent: #b9f55a;
@@ -56,7 +56,7 @@ p { margin: 0; }
 
 /* ---------- Controls ---------- */
 button, input, select, summary { font: inherit; color: inherit; }
-button { cursor: pointer; background: var(--raised); border: 1px solid transparent; border-radius: 8px; padding: 6px 12px; transition: background .18s var(--ease), border-color .18s var(--ease), scale .18s var(--ease); }
+button { cursor: pointer; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; transition: background .18s var(--ease), border-color .18s var(--ease), scale .18s var(--ease); }
 button:hover:not(:disabled) { background: var(--hover); border-color: var(--line); }
 button:active:not(:disabled) { scale: .96; }
 button:disabled { opacity: .38; cursor: default; }
@@ -73,8 +73,8 @@ kbd { font: 600 11px/1 "Segoe UI", sans-serif; background: var(--raised); border
 
 header { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .theme-choice { display: flex; align-items: center; gap: 6px; color: var(--soft); }
-header .theme-choice { position: relative; display: block; margin: 0; padding: 0; background: transparent; }
-.theme-choice summary { padding: 6px 12px; border-radius: 8px; }
+header .theme-choice { position: relative; display: block; margin: 0; padding: 0; border: 0; background: transparent; }
+.theme-choice summary { padding: 5px 11px; border: 1px solid var(--line); border-radius: 8px; }
 .theme-choice summary:hover { background: var(--hover); }
 .theme-menu { position: absolute; z-index: 20; right: 0; top: 100%; display: grid; justify-items: center; gap: 6px; padding: 10px 12px; color: #20212b; background: #f9f8f5; border: 1px solid #898b99; border-radius: 8px; box-shadow: 0 6px 18px #0006; }
 .theme-slider-row { display: flex; align-items: stretch; gap: 8px; height: 110px; }
@@ -82,7 +82,7 @@ header .theme-choice { position: relative; display: block; margin: 0; padding: 0
 .theme-menu input[type=range]::-webkit-slider-thumb { appearance: none; width: 22px; height: 12px; border: 1px solid #31496c; border-radius: 6px; background: #fff; cursor: grab; }
 .theme-menu input[type=range]:focus-visible { outline-color: #1453b3; }
 #message { min-height: 1.45em; margin: 6px 0 10px; color: var(--soft); }
-section, details { background: var(--surface); border-radius: 14px; padding: 14px; margin-top: 12px; }
+section, details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; }
 #tapPanel { margin: 0 0 12px; }
 #timeline { margin-top: 0; }
 .hint, .empty { color: var(--soft); }
@@ -151,9 +151,9 @@ section, details { background: var(--surface); border-radius: 14px; padding: 14p
 
 /* ---------- Timeline ---------- */
 .timeline-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.segmented { display: flex; background: var(--ground); border-radius: 9px; padding: 2px; }
-.segmented button { background: transparent; color: var(--soft); font-size: 12px; padding: 4px 10px; }
-.segmented button[aria-pressed=true] { background: var(--raised); color: var(--text); }
+.segmented { display: flex; background: var(--ground); border: 1px solid var(--line); border-radius: 9px; padding: 2px; }
+.segmented button { background: transparent; border-color: transparent; color: var(--soft); font-size: 12px; padding: 4px 10px; }
+.segmented button[aria-pressed=true] { background: var(--raised); border-color: var(--line); color: var(--text); }
 .timeline-head .hint { font-size: 12px; }
 #timeline[data-view=hidden] .timeline-head { margin-bottom: 0; }
 #timeline[data-view=hidden] :is(.timeline-head .hint, [aria-label="Zoom"], .stage, .notes) { display: none; }
@@ -169,7 +169,7 @@ section, details { background: var(--surface); border-radius: 14px; padding: 14p
 .lane-name { flex: 1; min-width: 0; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lane-now { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .track { position: relative; height: 62px; background: var(--ground); border-radius: 8px; overflow: hidden; }
-.bar { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--video) var(--bar-tint, 13%), var(--raised)); border: 1px solid color-mix(in srgb, var(--video) 55%, var(--ground)); border-radius: 8px; cursor: grab; touch-action: none; }
+.bar { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--video) var(--bar-tint, 13%), var(--raised)); border: 1px solid var(--line); border-radius: 8px; cursor: grab; touch-action: none; }
 .waveform { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .dragging .bar { cursor: grabbing; background: color-mix(in srgb, var(--video) 30%, var(--raised)); }
 .ticks { position: absolute; inset: 0; pointer-events: none; }
@@ -207,7 +207,7 @@ section, details { background: var(--surface); border-radius: 14px; padding: 14p
 
 /* ---------- Video cards ---------- */
 #cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
-.card { background: var(--surface); border-radius: 14px; padding: 14px; margin-top: 12px; display: grid; gap: 9px; align-content: start; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; display: grid; gap: 9px; align-content: start; min-width: 0; }
 #cards .card { margin-top: 0; }
 .card-head { display: flex; align-items: center; gap: 8px; }
 .card h2 { color: var(--video); }
@@ -233,9 +233,9 @@ section, details { background: var(--surface); border-radius: 14px; padding: 14p
 
 /* ---------- Recent watches ---------- */
 #watches { list-style: none; margin: 8px 0 0; padding: 0; }
-#watches li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
+#watches li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 #watches .bookmarks { flex-basis: 100%; }
-#watches .watch-name { background: transparent; border-color: transparent; }
+#watches .watch-name { background: transparent; }
 #watches .watch-name:hover, #watches .watch-name:focus { border-color: var(--line); }
 .watch-time { color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #noWatches { margin-top: 6px; }
