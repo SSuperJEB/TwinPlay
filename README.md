@@ -1,178 +1,125 @@
 # TwinPlay
 
-Line up two or more videos and control them together.
+I wanted an easier way to watch a movie alongside a reaction on Patreon or YouTube.
+They don't always start at the same time, and if I need to get up, I don't want to pause
+two videos separately and lose my place.
 
-## Install (one time)
+So I worked on TwinPlay with Copilot, going back and forth on ideas until it could line
+videos up, control them together, and show them side by side or as an overlay. I'm sharing
+it in case it helps somebody else with the same problem.
 
-1. Copy this `twinplay` folder somewhere permanent, such as `Documents`.
-2. Open `edge://extensions` or `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and pick the folder.
-4. Pin the TwinPlay icon. Click it to open the control window.
+**A heads-up:** TwinPlay hasn't been tested across real streaming sites. Sites and players
+behave differently and can change, so some videos may not work. It doesn't bypass site
+restrictions or DRM, and it doesn't record or download videos.
 
-**Updating:** close the TwinPlay window, click the reload arrow on TwinPlay's card on the
-extensions page, then reload any video tabs and open TwinPlay again.
+## Download and install
 
-## Watching inside TwinPlay
+TwinPlay isn't in an extension store yet. You'll load it into Edge or Chrome yourself:
 
-| Your video | Where the picture is | Sound wave |
-|---|---|---|
-| A file on this computer (**Open file**) | Inside TwinPlay | Automatic |
-| A direct video link (ends in `.mp4`, `.webm`, …) | Inside TwinPlay, if the browser can play it | Automatic, if the host allows it |
-| A website (YouTube, Patreon, …) | Its own tab; **Show here + sound wave** adds a live view | After you share the tab |
-| A protected (DRM) service | Its own tab only | Optional tab share, if the site allows it |
-| VLC or a Windows app | Its own window | None |
+1. Open the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest) and
+   download **twinplay-1.4.3.zip** under Assets. Don't pick the source-code zip.
+2. Unzip it into a folder you can keep. The folder you select must directly contain
+   `manifest.json`; don't delete or move it after installing.
+3. Open `edge://extensions` in Edge or `chrome://extensions` in Chrome.
+4. Turn on **Developer mode**, choose **Load unpacked**, and select that folder.
+5. Pin TwinPlay from the extensions menu and click its icon to open the control window.
 
-Websites aren't embedded: many refuse it (YouTube shows "Error 153" inside an extension),
-and TwinPlay couldn't control the ones that do load. TwinPlay doesn't work around those
-restrictions or DRM.
+To update later, close TwinPlay, replace the extracted files with the new release, press
+**Reload** on its extensions-page card, reload your video tabs, and reopen TwinPlay.
 
-The live view is the tab-sharing picture, so in the share dialog pick **that video's tab**
-and leave tab audio on. The sound still comes from the tab. The view is cropped to the video
-where possible, including players in embedded frames. If the position can't be determined,
-the whole tab is shown instead. The crop follows the player as the tab scrolls or resizes.
+## Let's watch something
 
-**Sharing is optional.** Playing, pausing, seeking and lining up work without it; share only
-for a live view or a sound wave. **Stop sharing** (at the top, on the live view or on the card)
-ends the live view and keeps the sound wave collected so far. While you share, the browser
-shows its own bar for each shared tab. Extensions can't hide those bars.
+Here's an example with a movie and a reaction:
 
-Drag a video's title onto another video to rearrange the views. Use the arrow buttons to
-move them with a keyboard, and drag a view's corner or use **−** / **+** to resize it. **Reset layout** restores
-the default. Layout is saved by video-card slot on this device; on narrow windows regular
-views temporarily fill the width, while the overlay remains adjustable.
+1. Open both videos in browser tabs and press play on each once. In TwinPlay, click
+   **Find videos**, then pick the movie in one card and the reaction in the other.
+   Find videos refreshes the list; it doesn't pick the videos for you. If a tab gets lost,
+   open and play it again, then click Find videos.
+2. Click **Tap to sync**. Each video plays in turn: tap when you hear the same line of
+   dialogue in each. TwinPlay lines them up and locks them.
+3. Press **Space** or the big play button to play or pause them together. Adjust each
+   card's volume, or use **Swap volume** to change which one is louder.
 
-Videos grow with the window. **Full screen** fills the display and **Esc** goes back;
-the browser's sharing bars stay visible in full screen.
+If the reaction has an on-screen timer, another option is to enter a matching time in
+each card's **Jump to** box, press Enter, and click **Lock sync**. Or drag a timeline
+bar to line them up. The small **−0.1 / +0.1** buttons can fine-tune a video; if the
+reaction pauses or cuts, you may need to line it up again.
 
-Use **Layout** above the videos to choose side by side, stacked, or overlay. Overlay puts
-the second visible view over the first and shows just the pictures; point at one for its
-title and resize controls. Drag the small picture anywhere on it (or use the corner buttons
-above), drag its corner to resize, and click **Swap** to trade background and small picture.
-Other views remain below. This affects only your local view: it does not record or export video.
-Drag resizing follows the pointer continuously; **Reset layout** restores the defaults.
+### Want the pictures inside TwinPlay?
 
-## Use
+For files, choose **Open file** on a card. Direct video links can play inside TwinPlay
+when the browser and the host allow it. Regular website videos stay in their tabs, but
+you can choose **Show here + sound wave** and share that video's tab to see a live view.
+In the browser's sharing dialog, choose the correct tab and enable tab audio for the wave.
+Repeat for another tab if you want both views.
 
-For example, to watch a movie with a reaction, add one to each card. Tap the same line of
-dialogue in both with **Tap to sync**, or use **Jump to** to match an on-screen timer and
-click **Lock sync**. Press **Space** to pause or play both, and adjust each card's volume.
-Choose **Overlay** under Layout to put the reaction over the movie.
+Sharing is **optional** for syncing. Browsers show their own sharing bar, which TwinPlay
+can't hide. The view crops to the player when it can; otherwise it shows the whole tab.
+Protected video may not appear in the shared view. **Stop sharing** ends the live view
+but keeps the wave collected so far until you close TwinPlay or change the video.
 
-1. Click **Open file**, or paste a video link into each card and press Enter. Direct video
-   links play inside TwinPlay; other links open in a new tab and fill the card.
-   If a website's video doesn't start by itself, press play on it.
-2. Or, for videos you already have open: press play on each once, click **Find videos** and pick
-   one per card (**+ Add video** for a third or fourth).
-3. Line them up (below), then **Space** plays and pauses everything. Get up whenever you like.
-   If a tab is lost, open and play it again, then click **Find videos**.
+Choose **Layout** above the views for side by side, stacked, or **Overlay**. In Overlay,
+drag the small picture to move it, drag its corner to resize it, and use **Swap** to switch
+the background and small picture. **Reset layout** puts the views back. The separate
+**Side by side** button at the top arranges selected browser tabs in their own windows.
+**Full screen** expands TwinPlay; press **Esc** to exit.
 
-### Lining up
+### The timeline and sound wave
 
-Reaction videos rarely say where they start, so find a moment you can hear or see in both
-(a line of dialogue, a door slam, an on-screen timer). Then pick whichever is easiest:
+Each video gets a timeline lane. Drag a bar until matching moments line up; the white line
+shows now. The sound wave is a rough picture of loudness, not a pre-made map of the whole
+video: it builds only as you play. Files played inside TwinPlay draw it automatically;
+website videos need tab sharing and audio. It stays in memory and isn't uploaded.
 
-- **Tap to sync** (or **T**): each video plays in turn; press Tap when you hear the same line.
-- **Drag a bar** on the timeline. Use the **2 minutes** or **20 seconds** view for fine work.
-  Dragging while locked keeps everything locked.
-- **By hand:** use the card's buttons or the **Jump to** box, then click **Lock sync**.
+Use **2 minutes** or **20 seconds** to zoom in. Choose **Full**, **Compact**, or **Hidden**
+in the timeline header depending on how much room you want. Hidden keeps the header so
+you can bring it back; TwinPlay remembers your choice.
 
-Clocks show hundredths of a second. For a precise jump, enter a time such as `62.51`,
-`1:02.51`, or `1:02:03.51` and press Enter. Actual accuracy depends on the player;
-some Windows apps and VLC may respond less precisely than browser videos.
+### Other useful controls
 
-If the reaction is slightly ahead or behind, use **−0.1 / +0.1** on its card while it plays.
-If the reactor pauses or cuts the movie, line up again after that point.
+- **+ Add video** adds a card and unlocks sync; **Remove** removes a card and unlocks it.
+- **Lock sync** remembers where the videos are relative to one another; **Unlock** pauses
+  and releases them.
+- **−10 / +10** skip all locked videos by 10 seconds. Each card also has its own controls.
+- **Recent watches** can save a locked session so you can **Resume** it later. Reopen local
+  files first; TwinPlay doesn't keep file access. **Clear all** removes the saved watches.
+- **How it works** opens the in-app guide, including an explanation of the buttons.
 
-### While watching
-
-- The light on each card shows whether it is in sync.
-- The **sound wave** is drawn inside each video's timeline bar, only for parts you have
-  played. It is not worked out in advance, so it starts empty. It is there to help you line
-  videos up: drag a bar until matching loud moments sit one above the other. The line under
-  each lane says what you should be seeing, or why there's nothing and what to try. Use the **20 seconds** or
-  **2 minutes** view to see detail; in **Whole video** a few minutes is only a sliver.
-  Players inside TwinPlay draw it automatically; websites need their tab shared (see above).
-  It is approximate, and disappears when TwinPlay closes or you change that video. Other
-  sounds in a shared tab are included, and a muted tab gives a flat line.
-  Audio and waveform data stay in memory and aren't saved or uploaded.
-  Choose **Full**, **Compact**, or **Hidden** in the timeline header to control its size.
-  Compact keeps draggable bars and warnings; Hidden leaves just the header so you can
-  bring it back. The choice is remembered on this device.
-- **V** swaps the volumes, so you can switch between hearing the movie and the reaction.
-- Locked videos are saved under **Recent watches**. Click **Resume** to reopen them where you
-  stopped, or click a name to change it.
-
-| Key (default) | Action |
+| Default key | What it does |
 |---|---|
-| Space | Play / pause all |
-| ← → | Skip all by 10 seconds |
-| [ ] | Shift the last card you touched by 0.1 s |
-| V | Swap volumes |
-| T | Tap to sync (TwinPlay window only) |
-| Ctrl+Shift+9, or the ⏯ key | Play / pause from any app (change at `edge://extensions/shortcuts`) |
+| Space | Play or pause all locked videos |
+| ← / → | Skip back / forward 10 seconds |
+| [ / ] | Nudge the last touched card by 0.1 seconds |
+| V | Swap volume |
+| T | Tap during Tap to sync |
+| Ctrl+Shift+9 or the media play/pause key | Play or pause from any app |
 
-Keys work in the TwinPlay window and in the linked video tabs. Keep the TwinPlay window open.
-Use **Change shortcuts** at the bottom of the window to pick your own keys. Choosing a key
-that is already used swaps the two, and **Restore default keys** undoes your changes.
+Use **Change shortcuts** at the bottom of TwinPlay to customize the in-app keys. The global
+shortcut can be changed in the browser's extension shortcut settings.
 
-**How it works** reopens the three-step guide and its button reference. **Clear all** under Recent watches
-removes every saved watch after asking you to confirm.
+## Something not working?
 
-## Where videos can be
+- **A video isn't listed:** play it in its own tab first, then click **Find videos**. Some
+  sites or players may not expose controls TwinPlay can use.
+- **Nothing appears in the live view or wave:** share the right tab with tab audio on, and
+  make sure it isn't muted. Some sites or protected video may prevent a usable view or sound.
+- **The wave is empty:** it only draws while audio plays. Wait for a loud moment, or use
+  **Tap to sync** or the card controls instead.
+- **The videos drift or don't line up:** try matching a clear line or timer, adjust
+  **−0.1 / +0.1**, and line them up again after a reaction pauses or skips.
+- **The browser can't play a file:** try a format it supports or use VLC. For VLC, enable its
+  Web interface in VLC's advanced preferences, set its Lua HTTP password, restart VLC, enter
+  the password under **VLC** in TwinPlay, then click **Find videos**.
+- **The extension still looks old:** close TwinPlay, reload its card on the extensions page,
+  reload the video tabs, and open it again.
 
-**Browser tabs** (most precise): streaming sites, Patreon, YouTube and so on.
-For a video file, drag it into the browser and turn on **Allow access to file URLs**
-in the extension's details. Some MKV files have no sound or picture in a browser; use VLC.
+Timing depends on the player, and some sources offer fewer controls. The release zip does
+not include the optional Windows-app helper from the source repository.
 
-**VLC**
-1. Tools → Preferences → Show settings: **All** → Interface → Main interfaces → tick **Web**.
-2. Under Main interfaces → Lua, set a **Lua HTTP password**.
-3. Restart VLC, then type that password under **VLC and other apps** in TwinPlay.
+## Privacy and license
 
-**Other Windows apps** (streaming apps, media players; not part of the store version):
-double-click `Start-Helper.cmd`,
-then **Find videos**. Only apps that show up in Windows' media controls appear. Timing is
-rougher (within a couple of seconds), some apps only allow play/pause, and volume is set
-in the Windows volume mixer. A browser shows up here as a single item, so use the tab
-entry for anything playing in a browser.
+TwinPlay uses browser permissions to find and control videos in open tabs. Recent watches,
+layout and settings are stored locally; shared tab audio and pictures are used live, not
+uploaded or saved. See the [privacy policy](store/privacy-policy.md) for details.
 
-## Limits
-
-- A file opened with **Open file** has to be opened again before you can **Resume** its
-  saved watch, because TwinPlay doesn't keep access to your files.
-- Netflix uses special handling. Netflix, Disney+ and similar services change their players
-  often and may need adjustments.
-- Nothing is recorded or downloaded; TwinPlay only presses play, pause, seek and volume.
-
-## How the code is organised
-
-Plain HTML, CSS and JavaScript. No build step: edit a file, then press the reload arrow
-on the extension's card.
-
-| File | What's in it |
-|---|---|
-| `sync.js` | **Start here.** The shared clock and all the syncing rules |
-| `panel.html`, `panel.css` | What the control window looks like |
-| `panel.js` | What the buttons and keys do |
-| `timeline.js` | The draggable timeline |
-| `players.js`, `screens.js` | Players and live views inside TwinPlay |
-| `waveform.js`, `peak-worklet.js` | The sound wave |
-| `tap.js` | Tap to sync |
-| `watches.js` | Saving and listing recent watches |
-| `shortcuts.js` | Keyboard shortcuts and changing them |
-| `time.js` | Formatting and reading times |
-| `sources.js` | How to talk to browser tabs, VLC and Windows apps |
-| `page.js` | The small bits that run inside video web pages |
-| `helper.ps1` | Optional helper for other Windows apps |
-| `background.js`, `manifest.json` | Extension setup: icon click and global shortcuts |
-
-Things you might want to change:
-
-- **Skip length** (10 seconds): `actions` in `panel.js`.
-- **How strict syncing is**: `TIMING` in `sources.js`.
-- **Default keys**: `ACTIONS` in `shortcuts.js`.
-
-## Publishing
-
-`store/` holds the privacy policy, listing text and screenshots. The upload package is the
-zip in `dist/`; it leaves out the optional Windows helper, this file and `store/`.
+The project is licensed under the [MIT License](LICENSE).
