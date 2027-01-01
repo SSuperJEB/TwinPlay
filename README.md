@@ -115,7 +115,7 @@ Keys work in the TwinPlay window and in the linked video tabs. Keep the TwinPlay
 Use **Change shortcuts** at the bottom of the window to pick your own keys. Choosing a key
 that is already used swaps the two, and **Restore default keys** undoes your changes.
 
-**How it works** reopens the three-step first-run guide. **Clear all** under Recent watches
+**How it works** reopens the three-step guide and its button reference. **Clear all** under Recent watches
 removes every saved watch after asking you to confirm.
 
 ## Where videos can be

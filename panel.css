@@ -103,6 +103,9 @@ section, details { background: var(--surface); border-radius: 14px; padding: 14p
 #guideSteps b { color: var(--text); }
 #guideSteps li.done::marker { content: '✓  '; color: var(--good); }
 .guide-note { margin-top: 8px; color: var(--soft); }
+.guide-buttons-title { font-size: 14px; margin: 14px 0 0; }
+.guide-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 6px 24px; padding-left: 20px; margin: 6px 0 0; color: var(--soft); }
+.guide-buttons b { color: var(--text); }
 
 /* ---------- Timeline ---------- */
 .timeline-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
