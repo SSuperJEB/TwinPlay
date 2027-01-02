@@ -281,7 +281,8 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
     const figure = figures.get(id);
     if (!video || !viewOptions(video).crop || !figure) return;
     editing?.editor.remove();
-    const rect = { left: 0, top: 0, right: 0, bottom: 0, ...(crops.get(id) ?? video.box) };
+    // A player's box is just where it sits on this page; only a live view starts from it.
+    const rect = { left: 0, top: 0, right: 0, bottom: 0, ...(crops.get(id) ?? (video.stream ? video.box : null)) };
     const editor = document.createElement('div');
     editor.className = 'crop-editor';
     editor.innerHTML = `<div class="crop-rect"><span class="crop-corner" title="Drag to resize"></span></div>
