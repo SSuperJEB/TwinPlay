@@ -7,7 +7,7 @@
 // and answers with the same status:
 //     { time, duration, paused, ready, seekable, speed, volume }
 
-import { scanVideos, driveVideo, installFrameRelay, locateInTab } from './page.js';
+import { scanVideos, driveVideo, installFrameRelay, locateInTab } from '../extension/page.js';
 
 const HELPER_ADDRESS = 'http://localhost:47800';
 const VLC_ADDRESS = 'http://127.0.0.1:8080/requests/status.json';

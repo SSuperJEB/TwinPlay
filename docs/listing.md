@@ -46,7 +46,7 @@ submission so the store listing accurately represents the current interface.
 4. `4-shortcuts.png`: Choose your own shortcut keys
 5. `5-overlay.png`: Overlay one view on another
 
-Store icon: `../icons/icon128.png`.
+Store icon: `../assets/icons/icon128.png`.
 
 ## Privacy tab answers
 
@@ -77,7 +77,7 @@ the store's form and answer from `privacy-policy.md`; tick the certifications th
 sold, not used for unrelated purposes and not used for creditworthiness.
 
 **Privacy policy URL**
-https://github.com/SSuperJEB/TwinPlay/blob/main/store/privacy-policy.md
+https://github.com/SSuperJEB/TwinPlay/blob/main/docs/privacy-policy.md
 
 ## Notes for reviewers
 1. Open TwinPlay from the toolbar. It opens in its own window.
@@ -99,7 +99,7 @@ Tab sharing is optional and starts only from **Show here + sound wave**. No acco
    answers above against the actual package and each store's current questions.
 4. Review the five 1280 × 800 test-footage screenshots above; replace any that no longer
    represent the interface. Chrome requires at least one; Edge accepts up to six.
-5. Upload `dist/twinplay-1.5.0.zip` in the
+5. Upload `dist/twinplay-1.6.0.zip` in the
    [Chrome dashboard](https://chrome.google.com/webstore/devconsole) and/or
    [Edge Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/public/login).
    Complete the listing, support details, privacy forms and reviewer notes, then review

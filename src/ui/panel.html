@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>TwinPlay</title>
-<link rel="icon" href="icons/icon32.png">
+<link rel="icon" href="../../assets/icons/icon32.png">
 <link rel="stylesheet" href="panel.css">
 </head>
 <body>
@@ -11,11 +11,11 @@
 <header>
   <img id="cutoutTitle" class="cutout-mark" alt="" hidden>
   <h1>TwinPlay</h1>
-  <button id="mascot" type="button" aria-label="Say hi to the TwinPlay mascot"><img src="icons/icon128.png" alt="" draggable="false"><span id="mascotBubble" aria-hidden="true"></span></button>
+  <button id="mascot" type="button" aria-label="Say hi to the TwinPlay mascot"><img src="../../assets/icons/icon128.png" alt="" draggable="false"><span id="mascotBubble" aria-hidden="true"></span></button>
   <button id="stopSharing" title="Ends the live views. The sound wave collected so far stays on the timeline." hidden>Stop sharing</button>
-  <button id="fullscreen" class="quiet">Full screen</button>
+  <button id="fullscreen" class="quiet" title="Fill the screen with TwinPlay. Esc exits.">Full screen</button>
   <button id="find" class="quiet" title="Refresh the list of videos in open tabs and available players. Press play in a tab first if it isn't found.">Find videos</button>
-  <button id="add" class="quiet">+ Add video</button>
+  <button id="add" class="quiet" title="Add another video card. This unlocks sync.">+ Add video</button>
   <button id="arrange" class="quiet" title="Put each browser video in its own window">Side by side</button>
   <button id="help" class="quiet">How it works</button>
   <details class="look-choice">
@@ -66,12 +66,13 @@
     <button id="dismissGuide" class="quiet">Got it</button>
   </div>
   <ol id="guideSteps">
-    <li><b>Add your videos.</b> For a movie and a reaction, paste each link or choose <b>Open file</b>. For open tabs, play each first, click <b>Find videos</b> and select one per card.</li>
+    <li><b>Load your videos.</b> For a movie and a reaction, paste each link or choose <b>Open file</b>. For open tabs, play each first, click <b>Find videos</b> and select one per card.</li>
     <li><b>Line them up.</b> Use <b>Tap to sync</b> on the same line of dialogue in each, or use <b>Jump to</b> to match an on-screen timer and click <b>Lock sync</b>.</li>
     <li><b>Watch together.</b> <kbd data-key="toggle">Space</kbd> plays or pauses both. Each card has its own volume; choose <b>Overlay</b> under Layout to put one picture over the other.</li>
   </ol>
+  <details class="guide-more">
+  <summary>What the buttons do, and other tips</summary>
   <p class="guide-note">Tab sharing is optional for sync; use it for website live views and sound waves. If a player disconnects, TwinPlay tries to hold the others and reconnect. If needed, use <b>Find videos</b> and line them up again. Choose <b>Compact</b> or <b>Hidden</b> in the timeline header to make more room. For help, generate a local <b>Support report</b> below.</p>
-  <h3 class="guide-buttons-title">What the buttons do</h3>
   <ul class="guide-buttons">
     <li><b>Look</b> — change brightness, accent colour and background, or add your own cutout.</li>
     <li><b>Find videos</b> — refreshes the list of open videos and available players; choose one on each card.</li>
@@ -89,6 +90,7 @@
     <li><b>Sync preset and bookmarks</b> — under Recent watches, save an alignment or named moment for a watch.</li>
     <li><b>Sync status</b> — each card shows Synced, Slightly off, or Correcting when its timing can be checked.</li>
   </ul>
+  </details>
 </section>
 
 <div id="screenLayout" hidden>
@@ -143,6 +145,9 @@
   <button id="tapCancel" class="quiet">Cancel</button>
 </section>
 
+<h2 id="stepTitle">Load two videos to start</h2>
+<div id="cards"></div>
+
 <section id="timeline" aria-label="Timeline">
   <div class="timeline-head">
     <div>
@@ -161,17 +166,15 @@
     </div>
   </div>
   <div class="stage">
-    <p class="empty">Add two videos below and their timelines appear here.</p>
+    <p class="empty">Videos with a known length get a timeline here.</p>
     <div class="lanes"></div>
     <div class="playhead" hidden><span>now</span></div>
   </div>
   <ul class="notes"></ul>
 </section>
 
-<div id="cards"></div>
-
-<section id="watchSection">
-  <h2>Recent watches</h2>
+<details id="watchSection">
+  <summary>Recent watches</summary>
   <p class="empty" id="noWatches">Lock a sync and it is saved here, so you can pick up where you left off.</p>
   <ul id="watches"></ul>
   <button id="clearWatches" class="quiet" hidden>Clear all</button>
@@ -180,8 +183,10 @@
     <button id="clearAll">Remove all</button>
     <button id="keepWatches">Keep them</button>
   </div>
-</section>
+</details>
 
+<details class="keys-help">
+<summary>Keyboard shortcuts</summary>
 <p class="keys">
   <kbd data-key="toggle">Space</kbd> play or pause <kbd data-key="back">←</kbd><kbd data-key="forward">→</kbd> skip
   <kbd data-key="earlier">[</kbd><kbd data-key="later">]</kbd> nudge <kbd data-key="swap">V</kbd> swap volume
@@ -190,19 +195,24 @@
 </p>
 
 <section id="shortcuts" aria-labelledby="shortcutTitle" hidden>
-  <h2 id="shortcutTitle">Keyboard shortcuts</h2>
+  <h2 id="shortcutTitle">Change shortcuts</h2>
   <p class="hint">Click a key, then press the one you want. Escape cancels.</p>
   <ul id="shortcutList"></ul>
   <button id="resetShortcuts">Restore default keys</button>
   <p class="global-keys">Play or pause from any app: <kbd data-global>Ctrl+Shift+9</kbd>
     <button id="globalKeys">Change in browser settings</button></p>
 </section>
+</details>
 
 <details>
   <summary>Support report</summary>
   <p class="hint">If you need help with TwinPlay, click <b>Generate report</b> for a short summary of what TwinPlay can see right now. It stays on this computer and is never uploaded or sent. It leaves out video names, links, file names, passwords, and watch history. Read it first, then copy and share it only if you're asking for help.</p>
   <button id="supportReport" type="button">Generate report</button>
   <pre id="supportText" aria-live="polite"></pre>
+  <p class="support-links">Send it with your question:
+    <a href="https://github.com/SSuperJEB/TwinPlay/issues" target="_blank" rel="noopener">Open a GitHub issue</a>
+    <a href="https://github.com/SSuperJEB/TwinPlay" target="_blank" rel="noopener">TwinPlay on GitHub</a></p>
+  <p class="hint">Issues are public, and posting needs a GitHub account.</p>
 </details>
 
 <details class="vlc-help">
@@ -253,13 +263,13 @@
       <span class="offset"></span>
     </div>
     <div class="nudges">
-      <button data-step="-10">−10s</button>
-      <button data-step="-1">−1s</button>
-      <button data-step="-0.1">−0.1</button>
+      <button data-step="-10" title="Move only this video back 10 seconds">−10s</button>
+      <button data-step="-1" title="Move only this video back 1 second">−1s</button>
+      <button data-step="-0.1" title="Move only this video back a tenth of a second">−0.1</button>
       <button class="play-one" title="Play or pause just this one">Play</button>
-      <button data-step="0.1">+0.1</button>
-      <button data-step="1">+1s</button>
-      <button data-step="10">+10s</button>
+      <button data-step="0.1" title="Move only this video forward a tenth of a second">+0.1</button>
+      <button data-step="1" title="Move only this video forward 1 second">+1s</button>
+      <button data-step="10" title="Move only this video forward 10 seconds">+10s</button>
     </div>
     <div class="card-foot">
       <input class="jump" placeholder="Jump to 1:02.51" aria-label="Jump to time, for example 1 minute 2.51 seconds">

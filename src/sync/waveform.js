@@ -53,7 +53,7 @@ export function createWaveforms(onChange) {
     try {
       const context = new AudioContext();
       capture.context = context;
-      await context.audioWorklet.addModule('peak-worklet.js');
+      await context.audioWorklet.addModule(new URL('peak-worklet.js', import.meta.url).href);
       await context.resume();
       if (video.source !== source || entry.capture !== capture) throw new Error('The selected video changed. Try again.');
       if (stream.getAudioTracks().some((track) => track.readyState === 'ended')) {

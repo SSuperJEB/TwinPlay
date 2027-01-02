@@ -22,7 +22,7 @@ async function setup() {
       return { ...state };
     });
   }, { context });
-  const code = fs.readFileSync(path.join(__dirname, '..', 'sync.js'), 'utf8');
+  const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'sync', 'sync.js'), 'utf8');
   const module = new vm.SourceTextModule(code, { context });
   await module.link(() => sources);
   await module.evaluate();

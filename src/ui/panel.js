@@ -2,18 +2,18 @@
 // Syncing lives in sync.js, the timeline in timeline.js,
 // tap to sync in tap.js, and saved watches in watches.js.
 
-import * as sync from './sync.js';
-import { session, chosenVideos, isReady } from './sync.js';
-import { settings, findTabVideos, findVideosInTab, findOtherVideos } from './sources.js';
-import { hookKeys } from './page.js';
+import * as sync from '../sync/sync.js';
+import { session, chosenVideos, isReady } from '../sync/sync.js';
+import { settings, findTabVideos, findVideosInTab, findOtherVideos } from '../sync/sources.js';
+import { hookKeys } from '../extension/page.js';
 import { createTimeline } from './timeline.js';
-import { isTapping, tapInstructions, startTapping, tap, cancelTapping } from './tap.js';
-import { listWatches, rememberWatch, renameWatch, deleteWatch, clearWatches, addBookmark, deleteBookmark, savePreset, deletePreset } from './watches.js';
-import { createWaveforms } from './waveform.js';
-import { createPlayer, releasePlayers, isVideoLink } from './players.js';
+import { isTapping, tapInstructions, startTapping, tap, cancelTapping } from '../sync/tap.js';
+import { listWatches, rememberWatch, renameWatch, deleteWatch, clearWatches, addBookmark, deleteBookmark, savePreset, deletePreset } from '../sync/watches.js';
+import { createWaveforms } from '../sync/waveform.js';
+import { createPlayer, releasePlayers, isVideoLink } from '../sync/players.js';
 import { createScreens } from './screens.js';
 import { createShortcuts } from './shortcuts.js';
-import { formatTime, parseTime } from './time.js';
+import { formatTime, parseTime } from '../sync/time.js';
 
 const element = (id) => document.getElementById(id);
 
@@ -393,6 +393,17 @@ function draw() {
   const ready = isReady();
   const synced = session.locked && ready;
 
+  // Playback and sync controls appear once two videos answer, and stay while a locked one reconnects.
+  const loaded = chosenVideos().length;
+  document.body.toggleAttribute('data-ready', ready || session.locked);
+  document.body.toggleAttribute('data-loaded', loaded > 0);
+  document.body.toggleAttribute('data-locked', synced);
+  const step = synced ? 'Synced. Watch together.'
+    : ready ? 'Line them up, then lock sync'
+    : loaded > 1 ? 'Waiting for both videos to respond'
+    : loaded ? 'Now load the second video' : 'Load two videos to start';
+  if (element('stepTitle').textContent !== step) element('stepTitle').textContent = step;
+
   element('lock').disabled = !ready;
   element('lock').textContent = session.locked ? 'Unlock' : 'Lock sync';
   element('lock').classList.toggle('primary', !session.locked);
@@ -440,6 +451,7 @@ function drawCard(video, index) {
   const status = video.status;
   const hasTimeline = Boolean(status?.seekable);
 
+  card.toggleAttribute('data-empty', !video.source);
   part('h2').textContent = `Video ${index + 1}`;
   const [level, text] = healthOf(video);
   part('.health').dataset.level = level;
@@ -508,8 +520,12 @@ async function save() {
   if (row) row.querySelector('.watch-time').textContent = formatTime(session.position);
 }
 
+let watchesSeen = false;
 async function showWatches() {
   const watches = await listWatches();
+  // Open the list on arrival when there is something to resume; after that it stays as the viewer left it.
+  if (!watchesSeen && watches.length > 0) element('watchSection').open = true;
+  watchesSeen = true;
   element('noWatches').hidden = watches.length > 0;
   element('clearWatches').hidden = watches.length === 0 || !element('confirmClear').hidden;
   if (watches.length === 0) element('confirmClear').hidden = true;

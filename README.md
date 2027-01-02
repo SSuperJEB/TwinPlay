@@ -2,7 +2,7 @@
 
 Watch a movie and a reaction together, and pause both when you need a break.
 
-![TwinPlay showing an animated test reaction in the corner of a generated video](store/screenshots/5-overlay.png)
+![TwinPlay showing an animated test reaction in the corner of a generated video](docs/screenshots/5-overlay.png)
 *My favorite part: the reaction-style overlay. These are original generated test videos.*
 
 ## About me
@@ -32,7 +32,7 @@ movie or creator footage. Some controls may look different now.
 
 ### 1. Install
 
-1. Download **twinplay-1.5.0.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
+1. Download **twinplay-1.6.0.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
    under **Assets**. Don't choose the source-code zip.
 2. Unzip it to a folder you can keep. The folder you select must directly contain
    `manifest.json`.
@@ -48,7 +48,7 @@ Open the movie and reaction in separate tabs and press play on each once. In Twi
 click **Find videos**, then choose one video in each card. Find videos refreshes the list;
 it doesn't choose for you. You can also paste links or use **Open file**.
 
-![Two generated test videos side by side in TwinPlay, with playback controls and the timeline below](store/screenshots/1-synced.png)
+![Two generated test videos side by side in TwinPlay, with playback controls and the timeline below](docs/screenshots/1-synced.png)
 *Two test videos side by side.*
 
 ### 3. Line them up
@@ -59,7 +59,7 @@ locked, **Space** or the big play button pauses and plays them together.
 You can also match an on-screen timer with **Jump to**, then click **Lock sync**—or drag
 a timeline bar to line up matching moments. Use **−0.1 / +0.1** for small adjustments.
 
-![TwinPlay timeline with two labeled sound-wave lanes and per-video controls](store/screenshots/3-timeline.png)
+![TwinPlay timeline with two labeled sound-wave lanes and per-video controls](docs/screenshots/3-timeline.png)
 *The sound wave builds while the generated test videos play; it isn't a pre-made map.*
 
 ### 4. Try the reaction-style overlay
@@ -69,7 +69,7 @@ share the correct tab; enable tab audio for the wave. Sharing is **optional for 
 Choose **Layout → Overlay**, drag the smaller picture to a corner, and use **Swap** to
 switch which picture is in front. You can resize it or use **Reset layout**.
 
-![Overlay layout showing a generated reaction character over a generated road scene](store/screenshots/5-overlay.png)
+![Overlay layout showing a generated reaction character over a generated road scene](docs/screenshots/5-overlay.png)
 *A generated test reaction over a generated test scene.*
 
 <details>
@@ -130,7 +130,7 @@ switch which picture is in front. You can resize it or use **Reset layout**.
 | T | Tap during Tap to sync |
 | Ctrl+Shift+9 or media play/pause | Play or pause from any app |
 
-Use **Change shortcuts** at the bottom of TwinPlay for in-app keys. Change the global
+Open **Keyboard shortcuts** near the bottom of TwinPlay to change in-app keys. Change the global
 shortcut in your browser's extension shortcut settings.
 
 </details>
@@ -169,5 +169,18 @@ Still stuck or have an idea? [Open an issue](https://github.com/SSuperJEB/TwinPl
 
 TwinPlay uses browser permissions to find and control videos in open tabs. Recent watches,
 layout and settings are stored locally; shared tab audio and pictures are used live, not
-uploaded or saved. See the [privacy policy](store/privacy-policy.md). Licensed under the
+uploaded or saved. See the [privacy policy](docs/privacy-policy.md). Licensed under the
 [MIT License](LICENSE).
+
+## Source layout
+
+| Folder | Contents |
+|---|---|
+| `src/ui/` | The TwinPlay window: page, styles, timeline, background, mascot and game |
+| `src/sync/` | Video sources, players, sync engine, sound wave and saved watches |
+| `src/extension/` | Service worker and the script injected into video tabs |
+| `assets/` | Icons |
+| `docs/` | Privacy policy, store listing and screenshots |
+| `tests/` | Node tests |
+
+`manifest.json` stays at the root, so the whole folder still loads as an unpacked extension.

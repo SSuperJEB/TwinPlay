@@ -14,7 +14,7 @@ const H = 360;
 const RIM = H - 100;
 const SHOW = 45;
 const art = new Image();
-art.src = 'icons/icon128.png';
+art.src = '../../assets/icons/icon128.png';
 
 let state = 'ready'; // ready, playing, paused, over
 let score = 0;

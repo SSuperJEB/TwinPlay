@@ -1,4 +1,4 @@
-const PANEL = chrome.runtime.getURL('panel.html');
+const PANEL = chrome.runtime.getURL('src/ui/panel.html');
 
 chrome.action.onClicked.addListener(async () => {
   const [open] = await chrome.tabs.query({ url: PANEL });

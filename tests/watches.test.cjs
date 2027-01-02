@@ -11,7 +11,7 @@ test('bookmarks survive watch updates and are removed with their watch', async (
     set: async (value) => { saved = structuredClone(value); },
   } } };
   const context = vm.createContext({ chrome });
-  const code = fs.readFileSync(path.join(__dirname, '..', 'watches.js'), 'utf8');
+  const code = fs.readFileSync(path.join(__dirname, '..', 'src', 'sync', 'watches.js'), 'utf8');
   const module = new vm.SourceTextModule(code, { context });
   await module.link(() => {});
   await module.evaluate();
