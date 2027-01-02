@@ -77,7 +77,8 @@ h1 { font-size: 23px; font-weight: 750; letter-spacing: -.035em; margin: 0; }
 .egg-cup-left { --kick: 36px; right: auto; left: 0; }
 .egg-cup-hit { animation: egg-hit .8s ease-out both; }
 .egg-cup img { display: block; width: clamp(64px, 18vw, 110px); max-height: clamp(80px, 22vh, 140px); object-fit: cover; border-radius: 14px; box-shadow: 0 6px 18px #0008; }
-.egg-targets { position: absolute; left: 0; bottom: 0; display: flex; gap: 6px; pointer-events: auto; }
+.egg-targets { position: absolute; left: 0; bottom: 0; display: flex; gap: 6px; padding: 24px 24px 0 0; pointer-events: auto; opacity: 0; transition: opacity .2s var(--ease); }
+.egg-targets:hover, .egg-targets:focus-within { opacity: 1; }
 #egg .egg-targets :is(.button, button) { padding: 6px 10px; border-radius: 999px; background: var(--ground); font-size: 12px; cursor: pointer; }
 .egg-cup small { padding: 4px 6px; border-radius: 6px; color: var(--text); background: var(--ground); font-size: 11px; font-weight: 700; }
 @keyframes egg-x { to { translate: calc(100cqw - var(--dancer-size)) 0; } }

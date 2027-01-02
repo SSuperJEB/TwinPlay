@@ -180,7 +180,7 @@ const eggImage = eggDancer.querySelector('img');
 const eggMascot = eggImage.src;
 const eggVideo = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 const eggGif = 'https://media1.tenor.com/m/JKqs7cUyi9gAAAAC/rick-astley-dance.gif';
-const eggPrizes = ['Popcorn Cup', 'Buffering Cup', 'Golden Remote'];
+const eggPrizes = [['🏆', 'Oscar'], ['🏆', 'Emmy'], ['🍿', 'Bucket of Popcorn']];
 const eggXTime = 3.6;
 const eggYTime = 6;
 egg.style.setProperty('--egg-x-time', `${eggXTime}s`);
@@ -193,15 +193,23 @@ let eggTab;
 // Pictures the viewer adds for Rick to knock over. Shrunk and kept only in this browser.
 const eggTargetFiles = document.getElementById('eggTargetFiles');
 const eggTargetsClear = document.getElementById('eggTargetsClear');
+let localTargets = [];
+let savedTargets = [];
 let eggTargets = [];
 
 function showEggTargets() {
-  eggTargetsClear.hidden = eggTargets.length === 0;
+  eggTargets = [...localTargets, ...savedTargets];
+  eggTargetsClear.hidden = savedTargets.length === 0;
   if (!egg.hidden && !reduced.matches) placeEggCup(1);
 }
 
-chrome.storage.local.get('eggTargets').then(({ eggTargets: saved }) => {
-  eggTargets = Array.isArray(saved) ? saved : [];
+chrome.storage.local.get('eggTargets').then(async ({ eggTargets: saved }) => {
+  savedTargets = Array.isArray(saved) ? saved : [];
+  // Pictures in assets/local-targets (listed in its index.json) join in. That folder is git-ignored.
+  try {
+    const names = await (await fetch('../../assets/local-targets/index.json')).json();
+    localTargets = names.map((name) => `../../assets/local-targets/${name}`);
+  } catch {}
   showEggTargets();
 });
 
@@ -227,8 +235,8 @@ function addEggTargets(files) {
   // One at a time, so a quick paste then drop doesn't lose either picture.
   eggAdding = eggAdding.then(async () => {
     try {
-      eggTargets = [...eggTargets, ...await Promise.all(images.map(shrink))].slice(-12);
-      await chrome.storage.local.set({ eggTargets });
+      savedTargets = [...savedTargets, ...await Promise.all(images.map(shrink))].slice(-12);
+      await chrome.storage.local.set({ eggTargets: savedTargets });
     } catch {
       document.getElementById('message').textContent = 'That picture could not be used. Try PNG, JPEG or WebP.';
     }
@@ -256,7 +264,7 @@ window.addEventListener('drop', (event) => {
 });
 
 eggTargetsClear.onclick = async () => {
-  eggTargets = [];
+  savedTargets = [];
   await chrome.storage.local.remove('eggTargets');
   showEggTargets();
 };
@@ -272,8 +280,9 @@ function placeEggCup(bounce) {
     picture.src = eggTargets[(bounce - 1) % eggTargets.length];
     eggCup.replaceChildren(picture);
   } else {
-    eggCup.replaceChildren('🏆', eggCupLabel);
-    eggCupLabel.textContent = eggPrizes[(bounce - 1) % eggPrizes.length];
+    const [icon, name] = eggPrizes[(bounce - 1) % eggPrizes.length];
+    eggCupLabel.textContent = name;
+    eggCup.replaceChildren(icon, eggCupLabel);
   }
 }
 
