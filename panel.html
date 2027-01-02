@@ -27,8 +27,12 @@
           <option value="ducks">Ducks</option>
           <option value="money">Money</option>
           <option value="dinosaurs">Dinosaurs</option>
+          <option value="custom">Custom picture</option>
         </select>
       </label>
+      <label>Picture <input id="backgroundFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      <label hidden>Strength <input id="backgroundOpacity" type="range" min="5" max="30" value="20"></label>
+      <button id="backgroundRemove" type="button" hidden>Remove picture</button>
       <label>Hue <input id="backgroundHue" type="range" min="0" max="360" value="220"></label>
       <label>Size <input id="backgroundSize" type="range" min="40" max="120" value="72"></label>
       <label>Spin <input id="backgroundSpin" type="range" min="0" max="100" value="15"></label>
@@ -63,7 +67,7 @@
   <p class="guide-note">Tab sharing is optional for sync; use it for website live views and sound waves. If a player disconnects, TwinPlay tries to hold the others and reconnect. If needed, use <b>Find videos</b> and line them up again. Choose <b>Compact</b> or <b>Hidden</b> in the timeline header to make more room. For help, generate a local <b>Support report</b> below.</p>
   <h3 class="guide-buttons-title">What the buttons do</h3>
   <ul class="guide-buttons">
-    <li><b>Background</b> — pick a moving pattern, its colour, size and spin, or switch it off.</li>
+    <li><b>Background</b> — pick a moving pattern or your own picture, or switch it off.</li>
     <li><b>Theme</b> — adjust brightness; TwinPlay remembers your choice.</li>
     <li><b>Find videos</b> — refreshes the list of open videos and available players; choose one on each card.</li>
     <li><b>+ Add video</b> — adds another video card and unlocks sync.</li>

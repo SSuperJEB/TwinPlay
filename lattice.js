@@ -9,9 +9,16 @@ const controls = {
   hue: byId('backgroundHue'),
   size: byId('backgroundSize'),
   spin: byId('backgroundSpin'),
+  opacity: byId('backgroundOpacity'),
 };
+const fileControl = byId('backgroundFile');
+const removeControl = byId('backgroundRemove');
+const pictureTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+const maxPictureBytes = 5 * 1024 * 1024;
+let picture = null;
+let pictureRequest = 0;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const settings = { pattern: 'lattice', hue: 220, size: 72, spin: 15, playing: true };
+const settings = { pattern: 'lattice', hue: 220, size: 72, spin: 15, opacity: 20, playing: true };
 const pointer = { x: 0, y: 0, strength: 0 };
 const target = { x: 0, y: 0, strength: 0 };
 let enabled = false;
@@ -95,7 +102,7 @@ const motifs = {
   },
 };
 
-const moving = () => settings.playing && !reduced.matches;
+const moving = () => settings.playing && !reduced.matches && settings.pattern !== 'custom';
 
 function schedule() {
   if (enabled && context && !frame && !document.hidden) frame = requestAnimationFrame(render);
@@ -176,6 +183,29 @@ function drawMotifs(width, height, color, scale) {
   }
 }
 
+function drawPicture(width, height) {
+  if (!picture) return;
+  const fit = Math.max(width / picture.width, height / picture.height);
+  const w = picture.width * fit;
+  const h = picture.height * fit;
+  const x = (width - w) / 2;
+  const y = (height - h) / 2;
+  context.globalAlpha = 1;
+  context.drawImage(picture, x, y, w, h);
+  if (pointer.strength < 0.01) return;
+  // Nested circles, each zoomed a little more, make a soft bulge under the pointer.
+  for (let ring = 0; ring < 6; ring++) {
+    const zoom = 1 + (ring + 1) * 0.018 * pointer.strength;
+    context.save();
+    context.beginPath();
+    context.arc(pointer.x, pointer.y, settings.size * 2.5 * (1 - ring / 6), 0, Math.PI * 2);
+    context.clip();
+    context.drawImage(picture, pointer.x + (x - pointer.x) * zoom, pointer.y + (y - pointer.y) * zoom,
+      w * zoom, h * zoom);
+    context.restore();
+  }
+}
+
 function render(now) {
   frame = 0;
   if (!enabled || document.hidden) return;
@@ -198,7 +228,9 @@ function render(now) {
   context.clearRect(0, 0, innerWidth, innerHeight);
   const lightness = document.documentElement.dataset.theme === 'light' ? 34 : 68;
   const color = `hsl(${settings.hue}, 60%, ${lightness}%)`;
-  if (settings.pattern === 'lattice') drawLattice(innerWidth, innerHeight, color);
+  canvas.style.opacity = settings.pattern === 'custom' ? settings.opacity / 100 : '';
+  if (settings.pattern === 'custom') drawPicture(innerWidth, innerHeight);
+  else if (settings.pattern === 'lattice') drawLattice(innerWidth, innerHeight, color);
   else drawMotifs(innerWidth, innerHeight, color, scale);
   const settling = !reduced.matches && (Math.abs(pointer.x - target.x) > 0.5
     || Math.abs(pointer.y - target.y) > 0.5
@@ -221,6 +253,61 @@ function show() {
   playControl.textContent = reduced.matches ? 'Still (reduced motion)' : settings.playing ? 'Pause motion' : 'Play motion';
   playControl.disabled = reduced.matches || !enabled;
   for (const [name, control] of Object.entries(controls)) control.value = settings[name];
+  const custom = settings.pattern === 'custom';
+  for (const control of [controls.hue, controls.spin]) control.closest('label').hidden = custom;
+  controls.opacity.closest('label').hidden = !custom;
+  playControl.hidden = custom;
+  removeControl.hidden = !picture;
+}
+
+function loadPicture(url) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('The saved picture could not be decoded.'));
+    image.src = url;
+  });
+}
+
+// Shrinks the picture on this device so it is small enough to keep in extension storage.
+async function shrinkPicture(file) {
+  const bitmap = await createImageBitmap(file);
+  const fit = Math.min(1, 1280 / bitmap.width, 800 / bitmap.height);
+  const small = document.createElement('canvas');
+  small.width = Math.max(1, Math.round(bitmap.width * fit));
+  small.height = Math.max(1, Math.round(bitmap.height * fit));
+  small.getContext('2d').drawImage(bitmap, 0, 0, small.width, small.height);
+  bitmap.close();
+  return small.toDataURL('image/webp', 0.82);
+}
+
+async function choosePicture(file) {
+  if (!pictureTypes.includes(file.type)) return report('Choose a PNG, JPEG, WebP or GIF picture.');
+  if (file.size > maxPictureBytes) return report('That picture is too big. Choose one under 5 MB.');
+  const request = ++pictureRequest;
+  let url;
+  let image;
+  try {
+    url = await shrinkPicture(file);
+    image = await loadPicture(url);
+  } catch (error) {
+    return report('That file couldn’t be opened as a picture.', error);
+  }
+  if (request !== pictureRequest) return;
+  picture = image;
+  settingsChosen = enabledChosen = true;
+  settings.pattern = 'custom';
+  setEnabled(true);
+  save({ backgroundImage: url, background: { ...settings }, latticeEnabled: true });
+}
+
+function removePicture() {
+  pictureRequest++;
+  picture = null;
+  report('');
+  change('pattern', 'lattice');
+  saving = saving.then(() => chrome.storage.local.remove('backgroundImage'))
+    .catch((error) => report('Couldn’t remove the saved picture.', error));
 }
 
 function setEnabled(value) {
@@ -254,8 +341,18 @@ enabledControl.addEventListener('change', () => {
   save({ latticeEnabled: enabledControl.checked });
 });
 playControl.addEventListener('click', () => change('playing', !settings.playing));
-controls.pattern.addEventListener('change', () => change('pattern', controls.pattern.value));
-for (const name of ['hue', 'size', 'spin']) {
+controls.pattern.addEventListener('change', () => {
+  change('pattern', controls.pattern.value);
+  report(settings.pattern === 'custom' && !picture ? 'Choose a picture below.' : '');
+});
+fileControl.addEventListener('change', () => {
+  const [file] = fileControl.files;
+  // Cleared so that choosing the same file again still counts as a change.
+  fileControl.value = '';
+  if (file) choosePicture(file);
+});
+removeControl.addEventListener('click', removePicture);
+for (const name of ['hue', 'size', 'spin', 'opacity']) {
   controls[name].addEventListener('input', () => change(name, Number(controls[name].value)));
 }
 
@@ -275,12 +372,21 @@ reduced.addEventListener('change', () => {
   else { show(); schedule(); }
 });
 
-chrome.storage.local.get(['latticeEnabled', 'background']).then(({ latticeEnabled, background }) => {
+chrome.storage.local.get(['latticeEnabled', 'background', 'backgroundImage']).then((saved) => {
+  const { latticeEnabled, background, backgroundImage } = saved;
+  if (backgroundImage && !pictureRequest) {
+    loadPicture(backgroundImage).then((image) => {
+      if (pictureRequest) return;
+      picture = image;
+      show();
+      schedule();
+    }).catch((error) => report('Couldn’t load your picture. Choose it again.', error));
+  }
   if (!settingsChosen && background) {
-    if (background.pattern === 'lattice' || Object.hasOwn(motifs, background.pattern)) {
+    if (['lattice', 'custom'].includes(background.pattern) || Object.hasOwn(motifs, background.pattern)) {
       settings.pattern = background.pattern;
     }
-    for (const name of ['hue', 'size', 'spin']) {
+    for (const name of ['hue', 'size', 'spin', 'opacity']) {
       if (Number.isFinite(background[name])) {
         settings[name] = Math.min(Number(controls[name].max), Math.max(Number(controls[name].min), background[name]));
       }
