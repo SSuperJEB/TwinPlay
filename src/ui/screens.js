@@ -194,6 +194,7 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
         <span class="screen-handle" title="Drag onto another video to move it"></span>
         <span class="screen-controls">
           <button class="stop-share" type="button" title="Ends this live view. The sound wave collected so far is kept." hidden>Stop sharing</button>
+          <button class="crop-start" type="button" title="Crop this live view" hidden>Crop</button>
           <button class="move-earlier" type="button" title="Move earlier">←</button>
           <button class="move-later" type="button" title="Move later">→</button>
           <button class="smaller" type="button" title="Make smaller">−</button>
@@ -204,7 +205,7 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
       figure.onpointerdown = (event) => {
         onTouch(video.id);
         const inset = figure.classList.contains('overlay-inset');
-        const grabbed = event.target.closest('.screen-handle') || (inset && !event.target.closest('button, .resize'));
+        const grabbed = event.target.closest('.screen-handle') || (inset && !event.target.closest('button, .resize, .crop-editor'));
         if (event.button !== 0 || !grabbed) return;
         dragging = { id: video.id, pointer: event.pointerId, target: null, inset,
           x: event.clientX, y: event.clientY, fromX: pip.x, fromY: pip.y };
@@ -239,6 +240,7 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
       figure.onpointercancel = clearDrag;
       figure.onlostpointercapture = clearDrag;
       figure.querySelector('.stop-share').onclick = () => onStopSharing(video.id);
+      figure.querySelector('.crop-start').onclick = () => startCrop(video.id);
       figure.querySelector('.move-earlier').onclick = () => {
         const ids = orderedIds();
         const index = ids.indexOf(video.id);
@@ -266,6 +268,62 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
     return figure;
   }
 
+  // Viewer-chosen crops, as fractions cut from each side. They replace the automatic player crop.
+  const crops = new Map();
+  let editing = null;
+  let lastVideos = [];
+
+  function startCrop(id) {
+    const video = lastVideos.find((each) => each.id === id);
+    const figure = figures.get(id);
+    if (!video?.stream || !figure) return;
+    editing?.editor.remove();
+    const rect = { left: 0, top: 0, right: 0, bottom: 0, ...(crops.get(id) ?? video.box) };
+    const editor = document.createElement('div');
+    editor.className = 'crop-editor';
+    editor.innerHTML = `<div class="crop-rect"><span class="crop-corner" title="Drag to resize"></span></div>
+      <span class="crop-actions"><button type="button" class="crop-apply">Apply</button>
+      <button type="button" class="crop-reset">Reset</button><button type="button" class="crop-cancel">Cancel</button></span>`;
+    editing = { id, rect, editor };
+    draw(lastVideos);
+    figure.querySelector('.live-frame').append(editor);
+    const box = editor.querySelector('.crop-rect');
+    const show = () => Object.assign(box.style, {
+      left: `${rect.left * 100}%`, top: `${rect.top * 100}%`, right: `${rect.right * 100}%`, bottom: `${rect.bottom * 100}%`,
+    });
+    show();
+    box.onpointerdown = (event) => {
+      if (event.button !== 0) return;
+      event.stopPropagation();
+      event.preventDefault();
+      box.setPointerCapture(event.pointerId);
+      const resize = event.target.classList.contains('crop-corner');
+      const start = { x: event.clientX, y: event.clientY, ...rect };
+      const area = editor.getBoundingClientRect();
+      box.onpointermove = (move) => {
+        const dx = (move.clientX - start.x) / area.width;
+        const dy = (move.clientY - start.y) / area.height;
+        if (resize) {
+          rect.right = clamp(start.right - dx, 0, 1 - rect.left - 0.1);
+          rect.bottom = clamp(start.bottom - dy, 0, 1 - rect.top - 0.1);
+        } else {
+          const w = 1 - start.left - start.right;
+          const h = 1 - start.top - start.bottom;
+          rect.left = clamp(start.left + dx, 0, 1 - w);
+          rect.top = clamp(start.top + dy, 0, 1 - h);
+          rect.right = 1 - w - rect.left;
+          rect.bottom = 1 - h - rect.top;
+        }
+        show();
+      };
+      box.onpointerup = () => { box.onpointermove = null; };
+    };
+    const finish = () => { editor.remove(); editing = null; draw(lastVideos); };
+    editor.querySelector('.crop-apply').onclick = () => { crops.set(id, { ...rect }); finish(); };
+    editor.querySelector('.crop-reset').onclick = () => { crops.delete(id); finish(); };
+    editor.querySelector('.crop-cancel').onclick = finish;
+  }
+
   function liveView(figure) {
     let view = figure.querySelector('video.live');
     if (!view) {
@@ -282,9 +340,11 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
   }
 
   function draw(videos) {
+    lastVideos = videos;
     for (const [id, figure] of figures) {
       const video = videos.find((each) => each.id === id);
       if (video?.player || video?.stream) continue;
+      if (editing?.id === id) editing = null;
       figure.remove();
       figures.delete(id);
     }
@@ -297,6 +357,7 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
         video.player ? video.name : `${video.name} · live view of its tab`;
       const stop = figure.querySelector('.stop-share');
       stop.hidden = !video.stream;
+      figure.querySelector('.crop-start').hidden = !video.stream || editing?.id === video.id;
       stop.setAttribute('aria-label', `Stop sharing ${video.name}. Its sound wave is kept.`);
       for (const [selector, label] of [
         ['.move-earlier', 'Move earlier'], ['.move-later', 'Move later'],
@@ -316,7 +377,8 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
       }
       const view = liveView(figure);
       if (view.srcObject !== video.stream) view.srcObject = video.stream;
-      const crop = video.box;
+      // While editing, show the whole tab so the crop can grow back out.
+      const crop = editing?.id === video.id ? null : crops.get(video.id) ?? video.box;
       const width = crop ? 1 - crop.left - crop.right : 1;
       const height = crop ? 1 - crop.top - crop.bottom : 1;
       const frame = view.parentElement;
