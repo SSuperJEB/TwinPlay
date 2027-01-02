@@ -35,7 +35,6 @@ Good to know
   may not work, or may stop working when they change their players.
 - VLC needs its web interface turned on; no sound wave or picture is shown for it.
 - Video and sound-wave data aren't recorded or uploaded by TwinPlay. No account, ads or tracking.
-  The optional surprise uses Tenor and YouTube; see the privacy policy.
 
 ## Screenshots (1280 x 800, in `screenshots/`)
 Use `store-current.png` for the current interface. The other images below use generated test
@@ -73,8 +72,8 @@ No. All code is in the package.
 
 **Data use**
 Tab titles and addresses and video details are processed locally, and saved watches stay in
-local storage. Direct video hosts, Tenor and YouTube receive requests when their respective
-features are used. Read each question on
+local storage. Third-party services receive requests when their respective features are used;
+see the privacy policy. Read each question on
 the store's form and answer from `privacy-policy.md`; tick the certifications that data is not
 sold, not used for unrelated purposes and not used for creditworthiness.
 

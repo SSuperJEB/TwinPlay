@@ -27,7 +27,7 @@ Kept in the browser's local extension storage, which is not synced:
 - Up to eight recent unpinned watches, plus up to 20 watches with saved sync presets: page or
   video addresses, file names and sizes, watch names, positions, timing offsets, volume levels,
   and any bookmark names and positions you save
-- Your video layout, timeline display, theme, accent colour, background settings, reduced-size copies of any background picture, cutout or surprise-mode targets you choose (never uploaded), shortcut keys, your mini game best score, and whether you have closed the first-run guide
+- Your video layout, timeline display, theme, accent colour, background settings, reduced-size copies of pictures you choose (never uploaded), shortcut keys, your mini game best score, and whether you have closed the first-run guide
 - The VLC web password, only if you enter one (stored unencrypted)
 
 ## Network connections
@@ -37,9 +37,9 @@ Kept in the browser's local extension storage, which is not synced:
   under their own privacy policies.
 - TwinPlay connects to VLC's web interface on your own computer (`127.0.0.1:8080`) to see
   whether VLC is available, and sends your VLC password only there.
-- If you open the optional surprise, the browser requests an image from Tenor. Clicking
-  the surprise opens a YouTube video in a separate window. Those services receive the
-  request or visit under their own privacy policies.
+- An optional visual feature requests an image from Tenor when opened. Clicking that image
+  opens a YouTube video in a separate window. Those services receive the request or visit
+  under their own privacy policies.
 
 ## Support report
 
