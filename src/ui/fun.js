@@ -296,7 +296,7 @@ eggDancer.addEventListener('animationiteration', (event) => {
 });
 
 function showEgg(visible) {
-  if (!visible && document.activeElement === eggDancer) eggToggle.focus();
+  if (!visible && egg.contains(document.activeElement)) eggToggle.focus();
   egg.querySelector('.egg-cup-hit')?.remove();
   if (visible && !reduced.matches) placeEggCup(1);
   egg.hidden = !visible;
@@ -327,6 +327,7 @@ async function openEgg() {
 }
 
 eggDancer.onclick = openEgg;
+document.getElementById('eggExit').onclick = () => showEgg(false);
 eggToggle.onclick = async () => {
   if (openingEgg) return;
   if (eggWindow !== undefined) {
