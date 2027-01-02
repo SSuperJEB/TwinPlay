@@ -34,11 +34,12 @@ Good to know
 - Protected (DRM) services stay in their own tab and may not allow a sound wave. Some sites
   may not work, or may stop working when they change their players.
 - VLC needs its web interface turned on; no sound wave or picture is shown for it.
-- Nothing is recorded or uploaded. No account, ads or tracking.
+- Video and sound-wave data aren't recorded or uploaded by TwinPlay. No account, ads or tracking.
+  The optional surprise uses Tenor and YouTube; see the privacy policy.
 
 ## Screenshots (1280 x 800, in `screenshots/`)
-These use generated test footage and show an earlier build. Review or replace them before
-submission so the store listing accurately represents the current interface.
+Use `store-current.png` for the current interface. The other images below use generated test
+footage but show an earlier build; do not submit them without replacing or reviewing them.
 
 1. `1-synced.png`: Two videos playing in sync inside TwinPlay
 2. `2-guide.png`: Three steps to get started
@@ -71,8 +72,9 @@ only on the device.
 No. All code is in the package.
 
 **Data use**
-TwinPlay does not transmit user data off the device. Tab titles and addresses and video
-details are processed locally, and saved watches stay in local storage. Read each question on
+Tab titles and addresses and video details are processed locally, and saved watches stay in
+local storage. Direct video hosts, Tenor and YouTube receive requests when their respective
+features are used. Read each question on
 the store's form and answer from `privacy-policy.md`; tick the certifications that data is not
 sold, not used for unrelated purposes and not used for creditworthiness.
 
@@ -97,9 +99,9 @@ Tab sharing is optional and starts only from **Show here + sound wave**. No acco
    someone else's email in the listing.
 3. Use the public privacy policy URL above. Review the permission explanations and privacy
    answers above against the actual package and each store's current questions.
-4. Review the five 1280 × 800 test-footage screenshots above; replace any that no longer
-   represent the interface. Chrome requires at least one; Edge accepts up to six.
-5. Upload `dist/twinplay-1.6.2.zip` in the
+4. Review `store-current.png` and any other screenshots before upload. Chrome requires at
+   least one; Edge accepts up to six.
+5. Upload `dist/twinplay-1.6.3-store.zip` in the
    [Chrome dashboard](https://chrome.google.com/webstore/devconsole) and/or
    [Edge Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/public/login).
    Complete the listing, support details, privacy forms and reviewer notes, then review

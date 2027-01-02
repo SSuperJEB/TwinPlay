@@ -1,10 +1,11 @@
 # TwinPlay privacy policy
 
-Last updated: 1 January 2027
+Last updated: 2 January 2027
 
 TwinPlay is a browser extension that plays, pauses and seeks two or more videos together.
-**It does not collect, sell or share your data.** TwinPlay has no server, accounts,
-analytics or advertising, and nothing it reads is sent to its developer or to anyone else.
+TwinPlay has no server, accounts, analytics or advertising. It does not send the video
+information it reads to its developer, or sell it. Connections to other services are
+described below.
 
 ## What TwinPlay reads
 
@@ -26,16 +27,19 @@ Kept in the browser's local extension storage, which is not synced:
 - Up to eight recent unpinned watches, plus up to 20 watches with saved sync presets: page or
   video addresses, file names and sizes, watch names, positions, timing offsets, volume levels,
   and any bookmark names and positions you save
-- Your video layout, timeline display, theme, accent colour, background settings, reduced-size copies of any background picture or cutout you choose (never uploaded), shortcut keys, your mini game best score, and whether you have closed the first-run guide
+- Your video layout, timeline display, theme, accent colour, background settings, reduced-size copies of any background picture, cutout or surprise-mode targets you choose (never uploaded), shortcut keys, your mini game best score, and whether you have closed the first-run guide
 - The VLC web password, only if you enter one (stored unencrypted)
 
 ## Network connections
 
-- A direct video link you paste is loaded from the site that hosts it, and a website link
-  opens in a normal tab. Those sites see the visit as they would any other, under their own
-  privacy policies.
+- A direct video link you paste is loaded from the site that hosts it. Resuming a saved
+  website watch may open its address in a normal tab. Those sites see the request or visit
+  under their own privacy policies.
 - TwinPlay connects to VLC's web interface on your own computer (`127.0.0.1:8080`) to see
   whether VLC is available, and sends your VLC password only there.
+- If you open the optional surprise, the browser requests an image from Tenor. Clicking
+  the surprise opens a YouTube video in a separate window. Those services receive the
+  request or visit under their own privacy policies.
 
 ## Support report
 
