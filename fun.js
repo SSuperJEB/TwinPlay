@@ -1,91 +1,172 @@
-// The header mascot and the mini game. Neither one touches videos or sync.
-const byId = (id) => document.getElementById(id);
+// The draggable header mascot. It never touches videos or sync.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const mascot = document.getElementById('mascot');
+const bubble = document.getElementById('mascotBubble');
+const header = mascot.parentElement;
 
-const mascot = byId('mascot');
-function cheer() {
+let x = 0;
+let y = 0;
+let vx = 0;
+let vy = 0;
+let tilt = 0;
+let squash = 0;
+let grab = null;
+let dragged = false;
+let frame = 0;
+let last = 0;
+let quiet = 0;
+
+function say(words) {
+  clearTimeout(quiet);
+  bubble.textContent = words;
+  quiet = setTimeout(() => { bubble.textContent = ''; }, 1600);
+}
+
+function cheer(words) {
+  if (words) say(words);
   mascot.classList.remove('cheer');
   void mascot.offsetWidth; // restarts the hop if one is already running
   mascot.classList.add('cheer');
 }
-mascot.addEventListener('click', cheer);
+
+// How far the mascot can travel from its resting spot without leaving the header.
+function bounds() {
+  const home = mascot.getBoundingClientRect();
+  const area = header.getBoundingClientRect();
+  const left = home.left - x;
+  const top = home.top - y;
+  return {
+    minX: Math.min(0, area.left - left), maxX: Math.max(0, area.right - left - home.width),
+    minY: Math.min(0, area.top - top), maxY: Math.max(0, area.bottom - top - home.height),
+  };
+}
+
+function paint() {
+  mascot.style.translate = `${x}px ${y}px`;
+  mascot.style.rotate = `${tilt}deg`;
+  mascot.style.scale = `${1 + squash} ${1 - squash}`;
+}
+
+function rest() {
+  cancelAnimationFrame(frame);
+  frame = x = y = vx = vy = tilt = squash = 0;
+  mascot.style.translate = mascot.style.rotate = mascot.style.scale = '';
+  mascot.classList.remove('loose');
+}
+
+// A damped spring pulls it home, bouncing off the header edges on the way.
+function fly(now) {
+  const dt = Math.min(0.032, (now - (last || now)) / 1000);
+  last = now;
+  const edge = bounds();
+  if (!grab) {
+    vx += (-150 * x - 9 * vx) * dt;
+    vy += (-150 * y - 9 * vy) * dt;
+    x += vx * dt;
+    y += vy * dt;
+    if (x < edge.minX || x > edge.maxX) {
+      x = Math.max(edge.minX, Math.min(edge.maxX, x));
+      if (Math.abs(vx) > 150) squash = -0.22;
+      vx *= -0.6;
+    }
+    if (y < edge.minY || y > edge.maxY) {
+      y = Math.max(edge.minY, Math.min(edge.maxY, y));
+      if (Math.abs(vy) > 150) squash = 0.22;
+      vy *= -0.6;
+    }
+  }
+  const lean = Math.max(-28, Math.min(28, vx / 30));
+  tilt += (lean - tilt) * Math.min(1, dt * 12);
+  squash += -squash * Math.min(1, dt * 9);
+  if (grab) vx *= Math.max(0, 1 - dt * 10); // a held-still mascot straightens up
+  paint();
+  if (!grab && Math.hypot(x, y) < 0.5 && Math.hypot(vx, vy) < 8 && Math.abs(tilt) < 0.5) return rest();
+  frame = requestAnimationFrame(fly);
+}
+
+mascot.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0 || grab) return;
+  mascot.setPointerCapture(event.pointerId);
+  grab = { id: event.pointerId, px: event.clientX, py: event.clientY, x, y, at: event.timeStamp };
+  dragged = false;
+  vx = vy = 0;
+});
+
+mascot.addEventListener('pointermove', (event) => {
+  if (!grab || event.pointerId !== grab.id) return;
+  const dx = event.clientX - grab.px;
+  const dy = event.clientY - grab.py;
+  if (!dragged && Math.hypot(dx, dy) < 5) return;
+  if (!dragged) {
+    dragged = true;
+    mascot.classList.add('loose');
+    say('Wheee!');
+  }
+  const edge = bounds();
+  const nextX = Math.max(edge.minX, Math.min(edge.maxX, grab.x + dx));
+  const nextY = Math.max(edge.minY, Math.min(edge.maxY, grab.y + dy));
+  const seconds = Math.max(8, event.timeStamp - grab.at) / 1000;
+  grab.at = event.timeStamp;
+  if (!reduced.matches) {
+    vx = (nextX - x) / seconds;
+    vy = (nextY - y) / seconds;
+  }
+  x = nextX;
+  y = nextY;
+  if (reduced.matches) paint();
+  else if (!frame) {
+    last = 0;
+    frame = requestAnimationFrame(fly);
+  }
+});
+
+function release(event) {
+  if (!grab || event.pointerId !== grab.id) return;
+  // A pause before letting go means no throw.
+  if (event.timeStamp - grab.at > 80) vx = vy = 0;
+  grab = null;
+  if (!dragged) return;
+  if (reduced.matches) return rest();
+  vx = Math.max(-1800, Math.min(1800, vx));
+  vy = Math.max(-900, Math.min(900, vy));
+  if (!frame) {
+    last = 0;
+    frame = requestAnimationFrame(fly);
+  }
+}
+mascot.addEventListener('pointerup', release);
+mascot.addEventListener('pointercancel', release);
+mascot.addEventListener('lostpointercapture', release);
+
+const hellos = ['Hi!', 'Drag me!', 'Movie time?', 'Got snacks?', 'Boing!'];
+let hello = 0;
+mascot.addEventListener('click', (event) => {
+  if (dragged && event.detail !== 0) return;
+  cheer(hellos[hello++ % hellos.length]);
+});
 mascot.addEventListener('animationend', (event) => {
   if (event.animationName === 'mascot-cheer') mascot.classList.remove('cheer');
 });
+document.addEventListener('mascot-cheer', (event) => cheer(event.detail));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    grab = null;
+    rest();
+  }
+});
 
-// The mascot perks up when playback starts and when sync locks.
-for (const [id, isOn] of [
-  ['toggle', (button) => button.classList.contains('playing')],
-  ['lock', (button) => !button.classList.contains('primary')],
+// It reacts when playback starts or stops and when sync locks or unlocks.
+for (const [id, isOn, onWords, offWords] of [
+  ['toggle', (button) => button.classList.contains('playing'), 'Rolling!', 'Paused.'],
+  ['lock', (button) => !button.classList.contains('primary'), 'Locked in!', 'Unlocked.'],
 ]) {
-  const button = byId(id);
+  const button = document.getElementById(id);
   let was = isOn(button);
   new MutationObserver(() => {
     const on = isOn(button);
-    if (on && !was) cheer();
+    if (on === was) return;
     was = on;
+    if (on) cheer(onWords);
+    else say(offWords);
   }).observe(button, { attributeFilter: ['class'] });
 }
-
-const game = byId('game');
-const bar = byId('gameBar');
-const marker = byId('gameMarker');
-const hit = byId('gameHit');
-const result = byId('gameResult');
-let streak = 0;
-let best = 0;
-let phase = 0;
-let position = 0;
-let last = 0;
-let frame = 0;
-let tappedAt = 0;
-
-function showScore() {
-  byId('gameStreak').textContent = streak;
-  byId('gameBest').textContent = best;
-}
-
-function step(now) {
-  // Each hit in a row speeds the marker up; reduced motion keeps it slow.
-  const sweep = reduced.matches ? 2200 : Math.max(700, 1500 - streak * 70);
-  phase = (phase + Math.min(now - (last || now), 100) / sweep) % 2;
-  last = now;
-  position = phase < 1 ? phase : 2 - phase;
-  marker.style.left = `${position * 100}%`;
-  frame = requestAnimationFrame(step);
-}
-
-function run() {
-  cancelAnimationFrame(frame);
-  last = 0;
-  frame = game.open && !document.hidden ? requestAnimationFrame(step) : 0;
-}
-
-function tap() {
-  const now = performance.now();
-  if (!game.open || now - tappedAt < 300) return;
-  tappedAt = now;
-  const good = Math.abs(position - 0.5) <= 0.08;
-  streak = good ? streak + 1 : 0;
-  result.textContent = !good ? 'Missed. Go again!' : streak > 4 ? 'On fire!' : 'Nice!';
-  if (streak > best) {
-    best = streak;
-    chrome.storage.local.set({ gameBest: best })
-      .catch(() => { result.textContent = 'Couldn’t save your best score.'; });
-  }
-  showScore();
-  bar.classList.remove('pop', 'miss');
-  void bar.offsetWidth;
-  bar.classList.add(good ? 'pop' : 'miss');
-  if (good) cheer();
-}
-
-// Pointer presses count the instant they land; click covers keyboard activation.
-hit.addEventListener('pointerdown', (event) => { if (event.button === 0) tap(); });
-hit.addEventListener('click', (event) => { if (event.detail === 0) tap(); });
-game.addEventListener('toggle', run);
-document.addEventListener('visibilitychange', run);
-chrome.storage.local.get('gameBest').then(({ gameBest }) => {
-  if (Number.isInteger(gameBest) && gameBest > best) best = gameBest;
-  showScore();
-}).catch(() => { result.textContent = 'Couldn’t load your best score.'; });

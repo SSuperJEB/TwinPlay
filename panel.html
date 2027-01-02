@@ -11,7 +11,7 @@
 <header>
   <img id="cutoutTitle" class="cutout-mark" alt="" hidden>
   <h1>TwinPlay</h1>
-  <button id="mascot" type="button" aria-label="Say hi to the TwinPlay mascot"><img src="icons/icon128.png" alt="" draggable="false"></button>
+  <button id="mascot" type="button" aria-label="Say hi to the TwinPlay mascot"><img src="icons/icon128.png" alt="" draggable="false"><span id="mascotBubble" aria-hidden="true"></span></button>
   <button id="stopSharing" title="Ends the live views. The sound wave collected so far stays on the timeline." hidden>Stop sharing</button>
   <button id="fullscreen" class="quiet">Full screen</button>
   <button id="find" class="quiet" title="Refresh the list of videos in open tabs and available players. Press play in a tab first if it isn't found.">Find videos</button>
@@ -221,14 +221,17 @@
 </details>
 
 <details id="game">
-  <summary>Mini game: hit the middle</summary>
-  <p class="hint">Tap when the marker is in the middle. Hits in a row make it faster.</p>
-  <div id="gameBar" aria-hidden="true"><span class="zone"></span><span id="gameMarker"></span></div>
+  <summary>Mini game: Popcorn Panic</summary>
+  <p class="hint">Move your mouse or drag to steer the bucket. Gold corn is worth 5, a ringing phone costs a life, a green ticket gives one back. Last 45 seconds for a bonus.</p>
+  <div class="stage">
+    <canvas id="gameCanvas" role="img" aria-label="Popcorn Panic game: catch falling popcorn and dodge ringing phones"></canvas>
+    <button id="gameStart" class="primary" type="button">Start the show</button>
+  </div>
   <div class="game-row">
-    <button id="gameHit" class="primary" type="button">Tap!</button>
-    <span>Streak <b id="gameStreak">0</b></span>
     <span>Best <b id="gameBest">0</b></span>
-    <span id="gameResult" role="status"></span>
+    <button id="gamePause" type="button" hidden>Pause</button>
+    <button id="gameRestart" class="quiet" type="button" hidden>Restart</button>
+    <span id="gameStatus" class="game-status" role="status"></span>
   </div>
 </details>
 
@@ -292,5 +295,6 @@
 <script src="lattice.js" type="module"></script>
 <script src="panel.js" type="module"></script>
 <script src="fun.js" type="module"></script>
+<script src="game.js" type="module"></script>
 </body>
 </html>

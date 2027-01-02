@@ -292,14 +292,20 @@ summary { font-weight: 600; }
 @keyframes mascot-wiggle { 25% { rotate: -9deg; scale: 1.08; } 75% { rotate: 9deg; scale: 1.08; } }
 @keyframes mascot-cheer { 15% { scale: 1.15 .82; } 45% { translate: 0 -14px; rotate: 12deg; scale: .94 1.12; } 75% { scale: 1.1 .9; rotate: -6deg; } }
 button:active:not(:disabled) { translate: 0 1px; box-shadow: inset 0 2px 5px #0004; }
-#gameBar { position: relative; height: 28px; margin: 12px 7px; background: var(--ground); border-radius: 999px; }
-#gameBar .zone { position: absolute; top: 0; bottom: 0; left: 42%; width: 16%; background: color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 8px; }
-#gameMarker { position: absolute; top: -4px; bottom: -4px; left: 0; width: 10px; margin-left: -5px; background: var(--text); border-radius: 999px; }
-#gameBar.pop { animation: game-pop .45s var(--ease); }
-#gameBar.miss { animation: game-miss .3s ease-in-out; }
-@keyframes game-pop { 35% { scale: 1.02 1.5; box-shadow: 0 6px 22px var(--accent); } }
-@keyframes game-miss { 33% { translate: -6px; } 66% { translate: 6px; } }
-.game-row { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
-#gameHit { padding: 10px 34px; font-size: 16px; touch-action: manipulation; user-select: none; }
+#mascot { position: relative; cursor: grab; touch-action: none; user-select: none; }
+#mascot:active:not(:disabled) { box-shadow: none; }
+#mascot.loose { z-index: 3; cursor: grabbing; }
+#mascot.loose img { animation: none; filter: drop-shadow(0 14px 10px #0007); }
+#mascotBubble { position: absolute; left: 50%; bottom: -8px; translate: -50% 0; padding: 2px 10px; background: var(--text); color: var(--ground); font-size: 12px; font-weight: 700; white-space: nowrap; border-radius: 999px; pointer-events: none; animation: bubble-pop .25s var(--ease); }
+#mascotBubble:empty { display: none; }
+@keyframes bubble-pop { from { scale: .4; } }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } #mascot img, #gameBar { animation: none !important; } }
+.stage { position: relative; max-width: 760px; margin: 12px auto 8px; }
+#gameCanvas { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; box-shadow: 0 10px 24px #0005; }
+#gameCanvas.playing { cursor: ew-resize; touch-action: none; }
+#gameStart { position: absolute; left: 50%; top: 66%; translate: -50% -50%; padding: 10px 30px; font-size: 16px; white-space: nowrap; }
+#gameStart:active:not(:disabled) { translate: -50% calc(-50% + 1px); }
+.game-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.game-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } #mascot img, #mascotBubble { animation: none !important; } }
