@@ -219,18 +219,41 @@ async function shrink(file) {
   });
 }
 
-eggTargetFiles.onchange = async () => {
-  const files = [...eggTargetFiles.files].slice(0, 6);
+let eggAdding = Promise.resolve();
+
+function addEggTargets(files) {
+  const images = [...files].filter((file) => /^image\/(png|jpeg|webp)$/.test(file.type));
+  if (!images.length) return;
+  // One at a time, so a quick paste then drop doesn't lose either picture.
+  eggAdding = eggAdding.then(async () => {
+    try {
+      eggTargets = [...eggTargets, ...await Promise.all(images.map(shrink))].slice(-12);
+      await chrome.storage.local.set({ eggTargets });
+    } catch {
+      document.getElementById('message').textContent = 'That picture could not be used. Try PNG, JPEG or WebP.';
+    }
+    showEggTargets();
+  });
+}
+
+eggTargetFiles.onchange = () => {
+  const files = [...eggTargetFiles.files];
   eggTargetFiles.value = '';
-  try {
-    eggTargets = await Promise.all(files.map(shrink));
-    await chrome.storage.local.set({ eggTargets });
-  } catch {
-    eggTargets = [];
-    document.getElementById('message').textContent = 'Those pictures could not be used. Try PNG, JPEG or WebP.';
-  }
-  showEggTargets();
+  addEggTargets(files);
 };
+
+// While Rick is out, paste a screenshot or drop a picture to add it.
+window.addEventListener('paste', (event) => {
+  if (egg.hidden) return;
+  event.preventDefault();
+  addEggTargets(event.clipboardData.files);
+});
+window.addEventListener('dragover', (event) => { if (!egg.hidden) event.preventDefault(); });
+window.addEventListener('drop', (event) => {
+  if (egg.hidden) return;
+  event.preventDefault();
+  addEggTargets(event.dataTransfer.files);
+});
 
 eggTargetsClear.onclick = async () => {
   eggTargets = [];
