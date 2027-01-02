@@ -170,3 +170,42 @@ for (const [id, isOn, onWords, offWords] of [
     else say(offWords);
   }).observe(button, { attributeFilter: ['class'] });
 }
+
+// The twins' secret. YouTube refuses to play inside extension pages (error 153), so after the
+// reveal the official video opens in its own small window.
+const egg = document.getElementById('egg');
+let eggTimer = 0;
+let eggWindow = null;
+let eggRun = 0;
+
+document.getElementById('twins').onclick = () => {
+  const run = ++eggRun;
+  egg.showModal();
+  eggTimer = setTimeout(async () => {
+    const width = 640;
+    const height = 480;
+    try {
+      const opened = await chrome.windows.create({
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', type: 'popup', width, height,
+        left: Math.max(0, Math.round(screenX + (outerWidth - width) / 2)),
+        top: Math.max(0, Math.round(screenY + (outerHeight - height) / 2)),
+      });
+      if (run === eggRun && egg.open) eggWindow = opened.id;
+      else await chrome.windows.remove(opened.id);
+    } catch {
+      document.getElementById('eggNote').textContent = 'The video window could not be opened.';
+    }
+  }, reduced.matches ? 0 : 1400);
+};
+
+egg.addEventListener('close', () => {
+  clearTimeout(eggTimer);
+  if (eggWindow !== null) chrome.windows.remove(eggWindow).catch(() => {});
+  eggWindow = null;
+});
+
+chrome.windows.onRemoved.addListener((id) => {
+  if (id !== eggWindow) return;
+  eggWindow = null;
+  egg.close();
+});

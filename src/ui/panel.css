@@ -61,9 +61,19 @@ body { isolation: isolate; margin: 0 auto; padding: 16px; font: 14px/1.45 "Segoe
 [data-loaded] #backgroundLattice { opacity: .35; }
 h1 { font-size: 23px; font-weight: 750; letter-spacing: -.035em; margin: 0; }
 /* Two overlapping dots: the twins. */
-h1::after { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 14px 0 6px; border-radius: 50%; background: var(--accent); box-shadow: 10px 0 0 color-mix(in srgb, var(--accent) 45%, transparent); transition: box-shadow .45s var(--ease), translate .45s var(--ease), scale .45s var(--ease); }
+#twins { all: unset; display: inline-block; padding: 6px 14px 6px 6px; cursor: pointer; border-radius: 6px; }
+#twins:focus-visible { outline: 2px solid var(--accent); }
+#twins::after { content: ''; display: block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--accent); box-shadow: 10px 0 0 color-mix(in srgb, var(--accent) 45%, transparent); transition: box-shadow .45s var(--ease), translate .45s var(--ease), scale .45s var(--ease); }
 /* Locked: the twins come together. */
-[data-locked] h1::after { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); translate: 5px 0; scale: 1.15; }
+[data-locked] #twins::after { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); translate: 5px 0; scale: 1.15; }
+#egg { width: min(340px, calc(100% - 32px)); padding: 28px 20px; text-align: center; color: #fff; background: #17161f; border: 1px solid #ffffff33; border-radius: 16px; }
+#egg[open] { display: grid; justify-items: center; gap: 10px; animation: egg-in .35s ease-out; }
+#egg::backdrop { background: radial-gradient(circle at center, #0000 0 170px, #000e 330px); animation: egg-in .6s ease-out; }
+#egg h2 { font-size: 34px; letter-spacing: .04em; animation: egg-strike .7s .2s cubic-bezier(.2, 1.6, .4, 1) both; }
+.egg-pins { font-size: 44px; animation: egg-strike .7s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes egg-in { from { opacity: 0; } }
+@keyframes egg-strike { from { opacity: 0; scale: .2; rotate: -25deg; } }
+@media (prefers-reduced-motion: reduce) { #egg[open], #egg::backdrop, #egg h2, .egg-pins { animation: none !important; } }
 h2 { font-size: 15px; font-weight: 650; margin: 0; }
 p { margin: 0; }
 
