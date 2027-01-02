@@ -10,6 +10,7 @@ const controls = {
   size: byId('backgroundSize'),
   spin: byId('backgroundSpin'),
   opacity: byId('backgroundOpacity'),
+  effect: byId('backgroundEffect'),
 };
 const fileControl = byId('backgroundFile');
 const removeControl = byId('backgroundRemove');
@@ -28,7 +29,7 @@ let cutout = null;
 let cutoutRequest = 0;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const defaults = {
-  pattern: 'lattice', hue: 220, size: 72, spin: 15, opacity: 20, playing: true,
+  pattern: 'lattice', effect: 'warp', hue: 220, size: 72, spin: 15, opacity: 20, playing: true,
   cutoutUse: 'both', cutoutSize: 96,
 };
 const settings = { ...defaults };
@@ -122,10 +123,13 @@ function schedule() {
   if (enabled && context && !frame && !document.hidden) frame = requestAnimationFrame(render);
 }
 
+// Warp pulls toward the pointer, Push shoves away; Spotlight and Off leave the shapes still.
+const bend = () => ({ warp: 1, push: -1 })[settings.effect] ?? 0;
+
 function warp(x, y, reach) {
   const dx = pointer.x - x;
   const dy = pointer.y - y;
-  const pull = Math.exp(-(dx * dx + dy * dy) / (2 * reach * reach)) * pointer.strength;
+  const pull = Math.exp(-(dx * dx + dy * dy) / (2 * reach * reach)) * pointer.strength * bend();
   return [x + dx * pull * 0.45, y + dy * pull * 0.45, pull];
 }
 
@@ -214,10 +218,10 @@ function drawPicture(width, height) {
   const y = (height - h) / 2;
   context.globalAlpha = 1;
   context.drawImage(picture, x, y, w, h);
-  if (pointer.strength < 0.01) return;
+  if (pointer.strength < 0.01 || !bend()) return;
   // Nested circles, each zoomed a little more, make a soft bulge under the pointer.
   for (let ring = 0; ring < 6; ring++) {
-    const zoom = 1 + (ring + 1) * 0.018 * pointer.strength;
+    const zoom = 1 + (ring + 1) * 0.018 * pointer.strength * bend();
     context.save();
     context.beginPath();
     context.arc(pointer.x, pointer.y, settings.size * 2.5 * (1 - ring / 6), 0, Math.PI * 2);
@@ -258,6 +262,17 @@ function render(now) {
     // A faded picture dims the whole canvas, so the cutout is drawn stronger to match.
     const alpha = settings.pattern === 'custom' ? Math.min(1, 25 / settings.opacity) : 0.25;
     drawTiles(cutout, settings.cutoutSize, alpha, innerWidth, innerHeight);
+  }
+  if (settings.effect === 'spotlight' && pointer.strength > 0.01) {
+    // Fade everything except a soft circle around the pointer.
+    const light = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, settings.size * 4);
+    light.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    light.addColorStop(1, `rgba(0, 0, 0, ${0.75 * pointer.strength})`);
+    context.globalCompositeOperation = 'destination-out';
+    context.globalAlpha = 1;
+    context.fillStyle = light;
+    context.fillRect(0, 0, innerWidth, innerHeight);
+    context.globalCompositeOperation = 'source-over';
   }
   const settling = !reduced.matches && (Math.abs(pointer.x - target.x) > 0.5
     || Math.abs(pointer.y - target.y) > 0.5
@@ -447,6 +462,7 @@ cutoutFile.addEventListener('change', () => {
 cutoutRemove.addEventListener('click', removeCutout);
 byId('lookReset').addEventListener('click', resetLook);
 controls.cutoutUse.addEventListener('change', () => change('cutoutUse', controls.cutoutUse.value));
+controls.effect.addEventListener('change', () => change('effect', controls.effect.value));
 for (const name of ['hue', 'size', 'spin', 'opacity', 'cutoutSize']) {
   controls[name].addEventListener('input', () => change(name, Number(controls[name].value)));
 }
