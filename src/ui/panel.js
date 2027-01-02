@@ -707,30 +707,6 @@ async function stopSync() {
   await updateTabKeys();
 }
 
-// ---------- Window arranging ----------
-
-// First video large on the left, the others stacked on the right.
-async function sideBySide() {
-  const tabIds = [...new Set(chosenVideos().filter((v) => v.source.kind === 'tab').map((v) => v.source.tabId))];
-  if (tabIds.length === 0) {
-    session.message = 'Pick a browser video first.';
-    return;
-  }
-  const { availWidth, availHeight } = screen;
-  const mainWidth = tabIds.length > 1 ? Math.round(availWidth * 0.65) : availWidth;
-  const smallHeight = Math.floor(availHeight / Math.max(tabIds.length - 1, 1));
-
-  for (const [i, tabId] of tabIds.entries()) {
-    const bounds = i === 0
-      ? { left: 0, top: 0, width: mainWidth, height: availHeight }
-      : { left: mainWidth, top: smallHeight * (i - 1), width: availWidth - mainWidth, height: smallHeight };
-    const tab = await chrome.tabs.get(tabId);
-    const neighbours = await chrome.tabs.query({ windowId: tab.windowId });
-    if (neighbours.length > 1) await chrome.windows.create({ tabId, ...bounds });
-    else await chrome.windows.update(tab.windowId, { ...bounds, state: 'normal' });
-  }
-}
-
 // ---------- Buttons and keys ----------
 
 const actions = {
@@ -755,7 +731,6 @@ function act(name) {
 
 element('find').onclick = () => inOrder(findVideos);
 element('add').onclick = () => inOrder(async () => { await stopSync(); addCard(); });
-element('arrange').onclick = () => inOrder(sideBySide);
 for (const id of ['toggle', 'back', 'forward', 'swap']) element(id).onclick = () => act(id);
 
 element('lock').onclick = () => inOrder(async () => {

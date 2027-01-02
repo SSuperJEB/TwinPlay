@@ -95,8 +95,7 @@ switch which picture is in front. You can resize it or use **Reset layout**.
   **Unlock** pauses and releases the videos.
 - **−10 / +10** skip all locked videos by 10 seconds. Adjust each card's volume or use
   **Swap volume** to change which is louder.
-- **Side by side** at the top arranges selected browser tabs in their own windows; the
-  **Layout** menu controls the views inside TwinPlay.
+- The **Layout** menu controls the views inside TwinPlay.
 - Files opened with **Open file** and compatible direct video links can play inside TwinPlay.
   Website videos stay in their tabs; sharing adds a live view when the site allows it.
 - The browser's sharing bar can't be hidden by TwinPlay. The live view crops to the player
