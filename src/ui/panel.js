@@ -10,7 +10,7 @@ import { createTimeline } from './timeline.js';
 import { isTapping, tapInstructions, startTapping, tap, cancelTapping } from '../sync/tap.js';
 import { listWatches, rememberWatch, renameWatch, deleteWatch, clearWatches, addBookmark, deleteBookmark, savePreset, deletePreset } from '../sync/watches.js';
 import { createWaveforms } from '../sync/waveform.js';
-import { createPlayer, releasePlayers, isVideoLink } from '../sync/players.js';
+import { createPlayer, releasePlayers, directVideoLink } from '../sync/players.js';
 import { createScreens } from './screens.js';
 import { createShortcuts } from './shortcuts.js';
 import { formatTime, parseTime } from '../sync/time.js';
@@ -73,11 +73,14 @@ function addCard() {
     if (value !== 'here') inOrder(() => choose(video, available[value] ?? null));
   };
 
-  part('.link').onkeydown = (event) => {
-    if (event.key !== 'Enter' || !part('.link').value.trim()) return;
-    openLink(video, part('.link').value.trim());
-    part('.link').value = '';
-    part('.link').blur();
+  part('.link').onkeydown = async (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    const field = part('.link');
+    const typed = field.value.trim();
+    if (!typed || !(await openLink(video, typed))) return;
+    field.value = '';
+    field.blur();
   };
 
   for (const button of card.querySelectorAll('[data-step]')) {
@@ -216,49 +219,22 @@ async function waitForVideo(tabId) {
   return null;
 }
 
-// Opens a pasted link and puts its video on the card.
+// Plays a pasted direct video link on the card. It never opens a browser tab.
 async function openLink(video, text) {
-  const address = /^[a-z]+:\/\//i.test(text) ? text : `https://${text}`;
-  let url;
+  const address = directVideoLink(text);
+  if (!address) {
+    say('That isn’t a direct video link. For a website, open it in your browser, press play, then click “Find videos”.');
+    return false;
+  }
+  say('Opening…');
   try {
-    url = new URL(address);
+    const name = new URL(address).pathname.split('/').pop();
+    useHere(video, await createPlayer(address, { name: decodeURIComponent(name), key: address, holder: element('loading') }));
+    return true;
   } catch {
-    say('That doesn’t look like a link.');
-    return;
+    say('TwinPlay couldn’t play that link. Open it in your browser, press play, then click “Find videos”.');
+    return false;
   }
-
-  // Direct video files play inside TwinPlay; websites keep using their own tab.
-  let fallback = '';
-  if (isVideoLink(url.href)) {
-    say('Opening…');
-    const name = decodeURIComponent(url.pathname.split('/').pop());
-    try {
-      useHere(video, await createPlayer(url.href, { name, key: url.href, holder: element('loading') }));
-      return;
-    } catch {
-      fallback = 'TwinPlay couldn’t play that link itself, so it opened in a tab. ';
-    }
-  }
-
-  let tab;
-  try {
-    tab = await openTab(url.href);
-  } catch {
-    say('That link couldn’t be opened.');
-    return;
-  }
-  say(`${fallback}Opening… if the video doesn’t start by itself, press play on it.`);
-  const found = await waitForVideo(tab.id);
-  if (!found) {
-    say('No video found on that page. Press play on it, then click “Find videos”.');
-    return;
-  }
-  inOrder(async () => {
-    if (!cards.has(video)) return;
-    await choose(video, found);
-    session.videos.forEach(fillChoices);
-    session.message = `${fallback || 'Got it. '}Now line them up: drag a bar, or use “Tap to sync”.`;
-  });
 }
 
 function fillChoices(video) {
@@ -350,7 +326,7 @@ function timelineNotes() {
 function describeView(video) {
   const { source, status } = video;
   if (!source) {
-    return { help: 'Open a video file or paste a direct video link to watch it here. Websites open in their own tab.' };
+    return { help: 'Open a video file or paste a direct video link to watch it here. For websites, use “Find videos”.' };
   }
   if (!status) return { help: sync.disconnectMessage(source) };
   if (source.kind === 'vlc') return { help: 'Plays in VLC. TwinPlay controls it but can’t show it or draw its sound wave.' };

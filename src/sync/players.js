@@ -4,7 +4,16 @@
 const players = new Set();
 let count = 0;
 
-export const isVideoLink = (address) => /\.(mp4|m4v|webm|ogv|mov|mkv|mp3|m4a)$/i.test(new URL(address).pathname);
+// The address to play inside TwinPlay for what was typed, or null if it isn't a direct video link.
+export function directVideoLink(text) {
+  const typed = text.trim();
+  try {
+    const url = new URL(/^[a-z]+:\/\//i.test(typed) ? typed : `https://${typed}`);
+    return /\.(mp4|m4v|webm|ogv|mov|mkv|mp3|m4a)$/i.test(url.pathname) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 
 // Resolves with a video source once the browser confirms it can play the address.
 export function createPlayer(address, { name, key, holder }) {

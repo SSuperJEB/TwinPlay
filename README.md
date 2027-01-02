@@ -46,7 +46,7 @@ TwinPlay isn't in an extension store yet. Keep the unzipped folder where it is a
 
 Open the movie and reaction in separate tabs and press play on each once. In TwinPlay,
 click **Find videos**, then choose one video in each card. Find videos refreshes the list;
-it doesn't choose for you. You can also paste links or use **Open file**.
+it doesn't choose for you. You can also paste direct video links or use **Open file**.
 
 ![Two generated test videos side by side in TwinPlay, with playback controls and the timeline below](docs/screenshots/1-synced.png)
 *Two test videos side by side.*
