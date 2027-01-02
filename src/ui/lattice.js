@@ -263,6 +263,15 @@ function render(now) {
     const alpha = settings.pattern === 'custom' ? Math.min(1, 25 / settings.opacity) : 0.25;
     drawTiles(cutout, settings.cutoutSize, alpha, innerWidth, innerHeight);
   }
+  if (settings.effect === 'laser' && pointer.strength > 0.01) {
+    const dot = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 18);
+    dot.addColorStop(0, `rgba(255, 255, 255, ${pointer.strength})`);
+    dot.addColorStop(0.2, `rgba(255, 30, 30, ${pointer.strength})`);
+    dot.addColorStop(1, 'rgba(255, 0, 0, 0)');
+    context.globalAlpha = 1;
+    context.fillStyle = dot;
+    context.fillRect(pointer.x - 18, pointer.y - 18, 36, 36);
+  }
   if (settings.effect === 'spotlight' && pointer.strength > 0.01) {
     // Fade everything except a soft circle around the pointer.
     const light = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, settings.size * 4);
