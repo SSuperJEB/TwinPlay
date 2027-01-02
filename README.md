@@ -32,7 +32,7 @@ movie or creator footage. Some controls may look different now.
 
 ### 1. Install
 
-1. Download **twinplay-1.6.1.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
+1. Download **twinplay-1.6.2.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
    under **Assets**. Don't choose the source-code zip.
 2. Unzip it to a folder you can keep. The folder you select must directly contain
    `manifest.json`.

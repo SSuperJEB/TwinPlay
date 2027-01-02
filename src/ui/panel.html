@@ -11,12 +11,10 @@
 <header>
   <img id="cutoutTitle" class="cutout-mark" alt="" hidden>
   <h1>TwinPlay<button id="twins" type="button" aria-label="A surprise"></button></h1>
-  <dialog id="egg" aria-labelledby="eggTitle">
-    <span class="egg-pins" aria-hidden="true">🎳</span>
-    <h2 id="eggTitle">STRIKE!</h2>
-    <p id="eggNote">Rick Astley’s official video opens in a small YouTube window.</p>
-    <form method="dialog"><button autofocus>Close (Esc)</button></form>
-  </dialog>
+  <div id="egg" hidden aria-hidden="true">
+    <span class="egg-pins">🎳</span>
+    <img alt="">
+  </div>
   <button id="mascot" type="button" aria-label="Say hi to the TwinPlay mascot"><img src="../../assets/icons/icon128.png" alt="" draggable="false"><span id="mascotBubble" aria-hidden="true"></span></button>
   <button id="stopSharing" title="Ends the live views. The sound wave collected so far stays on the timeline." hidden>Stop sharing</button>
   <button id="fullscreen" class="quiet" title="Fill the screen with TwinPlay. Esc exits.">Full screen</button>

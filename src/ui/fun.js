@@ -171,41 +171,109 @@ for (const [id, isOn, onWords, offWords] of [
   }).observe(button, { attributeFilter: ['class'] });
 }
 
-// The twins' secret. YouTube refuses to play inside extension pages (error 153), so after the
-// reveal the official video opens in its own small window.
+// The twins' secret: a quick bowling reveal, then the official video in a small window. YouTube can't be
+// embedded in extension pages (error 153), so the watch page opens and its autoplay is held.
 const egg = document.getElementById('egg');
-let eggTimer = 0;
-let eggWindow = null;
-let eggRun = 0;
+const eggVideo = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+const eggGif = 'https://media1.tenor.com/m/JKqs7cUyi9gAAAAC/rick-astley-dance.gif';
+const eggDancer = egg.querySelector('img');
+// Hotlinked only when clicked; copyrighted footage isn't bundled. The mascot stands in if it fails.
+eggDancer.onerror = () => { eggDancer.onerror = null; eggDancer.src = '../../assets/icons/icon128.png'; };
+let eggTimer;
+let openingEgg = false;
+let eggWindow;
+let eggTab;
 
-document.getElementById('twins').onclick = () => {
-  const run = ++eggRun;
-  egg.showModal();
-  eggTimer = setTimeout(async () => {
-    const width = 640;
-    const height = 480;
+async function openEgg() {
+  eggTimer = undefined;
+  egg.hidden = true;
+  openingEgg = true;
+  const width = 640;
+  const height = 480;
+  try {
+    const opened = await chrome.windows.create({
+      url: eggVideo, type: 'popup', width, height,
+      left: Math.max(0, Math.round(screenX + (outerWidth - width) / 2)),
+      top: Math.max(0, Math.round(screenY + (outerHeight - height) / 2)),
+    });
+    eggWindow = opened.id;
+    eggTab = opened.tabs?.[0]?.id;
+  } catch (error) {
+    document.getElementById('message').textContent = `Couldn't open the surprise: ${error.message}`;
+  } finally {
+    openingEgg = false;
+  }
+}
+
+document.getElementById('twins').onclick = async () => {
+  if (eggTimer !== undefined || openingEgg) return;
+  if (eggWindow !== undefined) {
     try {
-      const opened = await chrome.windows.create({
-        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', type: 'popup', width, height,
-        left: Math.max(0, Math.round(screenX + (outerWidth - width) / 2)),
-        top: Math.max(0, Math.round(screenY + (outerHeight - height) / 2)),
-      });
-      if (run === eggRun && egg.open) eggWindow = opened.id;
-      else await chrome.windows.remove(opened.id);
-    } catch {
-      document.getElementById('eggNote').textContent = 'The video window could not be opened.';
+      await chrome.windows.update(eggWindow, { focused: true });
+    } catch (error) {
+      console.warn('Could not focus the surprise window:', error);
     }
-  }, reduced.matches ? 0 : 1400);
+  } else if (reduced.matches) {
+    await openEgg();
+  } else {
+    if (!eggDancer.src.startsWith('https:')) eggDancer.src = eggGif;
+    egg.hidden = false;
+    eggTimer = setTimeout(openEgg, 1400);
+  }
 };
 
-egg.addEventListener('close', () => {
+async function closeEgg() {
+  if (eggWindow === undefined) return;
+  try {
+    await chrome.windows.remove(eggWindow);
+  } catch (error) {
+    console.warn('Could not close the surprise window:', error);
+  }
+}
+
+window.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || (eggTimer === undefined && eggWindow === undefined)) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
   clearTimeout(eggTimer);
-  if (eggWindow !== null) chrome.windows.remove(eggWindow).catch(() => {});
-  eggWindow = null;
+  eggTimer = undefined;
+  egg.hidden = true;
+  void closeEgg();
+}, true);
+
+chrome.tabs.onUpdated.addListener(async (tabId, change, tab) => {
+  if (tabId !== eggTab || change.status !== 'loading' || !tab.url?.startsWith(eggVideo)) return;
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      injectImmediately: true,
+      func: () => {
+        if (window.twinplaySurprise) return;
+        window.twinplaySurprise = true;
+        // Hold YouTube's autoplay until the viewer presses play themselves.
+        let chosen = false;
+        const choose = () => { chosen = true; };
+        window.addEventListener('pointerdown', choose, true);
+        window.addEventListener('keydown', (event) => { if (event.key !== 'Escape') choose(); }, true);
+        document.addEventListener('play', (event) => { if (!chosen) event.target.pause(); }, true);
+        window.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape' || document.fullscreenElement) return;
+          event.preventDefault();
+          chrome.runtime.sendMessage({ closeSurprise: true }).catch(console.warn);
+        }, true);
+      },
+    });
+  } catch (error) {
+    console.warn('Could not enable Escape in the surprise video:', error);
+  }
+});
+
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message.closeSurprise && eggTab !== undefined && sender.tab?.id === eggTab) void closeEgg();
 });
 
 chrome.windows.onRemoved.addListener((id) => {
   if (id !== eggWindow) return;
-  eggWindow = null;
-  egg.close();
+  eggWindow = undefined;
+  eggTab = undefined;
 });

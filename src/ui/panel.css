@@ -66,14 +66,17 @@ h1 { font-size: 23px; font-weight: 750; letter-spacing: -.035em; margin: 0; }
 #twins::after { content: ''; display: block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--accent); box-shadow: 10px 0 0 color-mix(in srgb, var(--accent) 45%, transparent); transition: box-shadow .45s var(--ease), translate .45s var(--ease), scale .45s var(--ease); }
 /* Locked: the twins come together. */
 [data-locked] #twins::after { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); translate: 5px 0; scale: 1.15; }
-#egg { width: min(340px, calc(100% - 32px)); padding: 28px 20px; text-align: center; color: #fff; background: #17161f; border: 1px solid #ffffff33; border-radius: 16px; }
-#egg[open] { display: grid; justify-items: center; gap: 10px; animation: egg-in .35s ease-out; }
-#egg::backdrop { background: radial-gradient(circle at center, #0000 0 170px, #000e 330px); animation: egg-in .6s ease-out; }
-#egg h2 { font-size: 34px; letter-spacing: .04em; animation: egg-strike .7s .2s cubic-bezier(.2, 1.6, .4, 1) both; }
-.egg-pins { font-size: 44px; animation: egg-strike .7s cubic-bezier(.2, 1.6, .4, 1) both; }
-@keyframes egg-in { from { opacity: 0; } }
-@keyframes egg-strike { from { opacity: 0; scale: .2; rotate: -25deg; } }
-@media (prefers-reduced-motion: reduce) { #egg[open], #egg::backdrop, #egg h2, .egg-pins { animation: none !important; } }
+#egg:not([hidden]) { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: hidden; pointer-events: none; background: radial-gradient(circle, transparent 0, #000c 65%); }
+#egg img, .egg-pins { grid-area: 1 / 1; }
+#egg img { width: min(220px, 50vw); border-radius: 14px; animation: egg-roll 1.3s cubic-bezier(.3, .7, .4, 1) both; }
+.egg-pins { font-size: 64px; translate: 14vw 0; animation: egg-hit .4s .7s ease-out both; }
+@keyframes egg-roll {
+  from { transform: translateX(-80vw) rotate(-8deg); }
+  60% { transform: translateX(8vw) rotate(4deg); }
+  to { transform: translateX(0) rotate(0); }
+}
+@keyframes egg-hit { to { transform: translate(60px, -60px) rotate(50deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #egg img, .egg-pins { animation: none; } }
 h2 { font-size: 15px; font-weight: 650; margin: 0; }
 p { margin: 0; }
 
@@ -292,7 +295,8 @@ body:not([data-ready]) :is(#transport, #timeline, .card .nudges, .card .card-foo
 .watch-time { color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #noWatches { margin-top: 6px; }
 #clearWatches { margin-top: 4px; text-decoration: underline; }
-#confirmClear { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+#confirmClear { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+
 #watchSection .empty { margin-top: 6px; }
 .keys-help #shortcuts { margin: 10px 0 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--edge); border-radius: 0; background: transparent; }
 .support-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 4px; }
