@@ -171,22 +171,29 @@ for (const [id, isOn, onWords, offWords] of [
   }).observe(button, { attributeFilter: ['class'] });
 }
 
-// The twins' secret: a quick bowling reveal, then the official video in a small window. YouTube can't be
-// embedded in extension pages (error 153), so the watch page opens and its autoplay is held.
 const egg = document.getElementById('egg');
+const eggToggle = document.getElementById('twins');
+const eggDancer = document.getElementById('eggDancer');
+const eggImage = eggDancer.querySelector('img');
+const eggMascot = eggImage.src;
 const eggVideo = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 const eggGif = 'https://media1.tenor.com/m/JKqs7cUyi9gAAAAC/rick-astley-dance.gif';
-const eggDancer = egg.querySelector('img');
-// Hotlinked only when clicked; copyrighted footage isn't bundled. The mascot stands in if it fails.
-eggDancer.onerror = () => { eggDancer.onerror = null; eggDancer.src = '../../assets/icons/icon128.png'; };
-let eggTimer;
+eggImage.onerror = () => { if (eggImage.src === eggGif) eggImage.src = eggMascot; };
 let openingEgg = false;
 let eggWindow;
 let eggTab;
 
+function showEgg(visible) {
+  if (!visible && document.activeElement === eggDancer) eggToggle.focus();
+  egg.hidden = !visible;
+  eggToggle.setAttribute('aria-expanded', String(visible));
+  eggImage.src = visible && !reduced.matches ? eggGif : eggMascot;
+}
+
+reduced.addEventListener('change', () => { if (!egg.hidden) showEgg(true); });
+
 async function openEgg() {
-  eggTimer = undefined;
-  egg.hidden = true;
+  showEgg(false);
   openingEgg = true;
   const width = 640;
   const height = 480;
@@ -205,20 +212,17 @@ async function openEgg() {
   }
 }
 
-document.getElementById('twins').onclick = async () => {
-  if (eggTimer !== undefined || openingEgg) return;
+eggDancer.onclick = openEgg;
+eggToggle.onclick = async () => {
+  if (openingEgg) return;
   if (eggWindow !== undefined) {
     try {
       await chrome.windows.update(eggWindow, { focused: true });
     } catch (error) {
       console.warn('Could not focus the surprise window:', error);
     }
-  } else if (reduced.matches) {
-    await openEgg();
   } else {
-    if (!eggDancer.src.startsWith('https:')) eggDancer.src = eggGif;
-    egg.hidden = false;
-    eggTimer = setTimeout(openEgg, 1400);
+    showEgg(egg.hidden);
   }
 };
 
@@ -232,12 +236,10 @@ async function closeEgg() {
 }
 
 window.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || (eggTimer === undefined && eggWindow === undefined)) return;
+  if (event.key !== 'Escape' || (egg.hidden && eggWindow === undefined)) return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  clearTimeout(eggTimer);
-  eggTimer = undefined;
-  egg.hidden = true;
+  showEgg(false);
   void closeEgg();
 }, true);
 

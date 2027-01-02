@@ -10,10 +10,17 @@
 <canvas id="backgroundLattice" aria-hidden="true" hidden></canvas>
 <header>
   <img id="cutoutTitle" class="cutout-mark" alt="" hidden>
-  <h1>TwinPlay<button id="twins" type="button" aria-label="A surprise"></button></h1>
-  <div id="egg" hidden aria-hidden="true">
-    <span class="egg-pins">🎳</span>
-    <img alt="">
+  <h1>TwinPlay<button id="twins" type="button" aria-label="A surprise" aria-controls="egg" aria-expanded="false"></button></h1>
+  <div id="egg" hidden>
+    <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+      <filter id="egg-white-key" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.21 -.72 -.07 0 1"/>
+        <feComponentTransfer><feFuncA type="linear" slope="16" intercept="-.48"/></feComponentTransfer>
+        <feComposite in="SourceGraphic" operator="in"/>
+      </filter>
+    </svg>
+    <span class="egg-cup" aria-hidden="true">🏆<small>Popcorn Cup</small></span>
+    <button id="eggDancer" type="button" aria-label="Open the surprise video" title="Open the surprise video"><img src="../../assets/icons/icon128.png" alt=""></button>
   </div>
   <button id="mascot" type="button" aria-label="Say hi to the TwinPlay mascot"><img src="../../assets/icons/icon128.png" alt="" draggable="false"><span id="mascotBubble" aria-hidden="true"></span></button>
   <button id="stopSharing" title="Ends the live views. The sound wave collected so far stays on the timeline." hidden>Stop sharing</button>
