@@ -398,7 +398,6 @@ function draw() {
   document.body.toggleAttribute('data-ready', ready || session.locked);
   document.body.toggleAttribute('data-loaded', loaded > 0);
   document.body.toggleAttribute('data-locked', synced);
-  document.body.toggleAttribute('data-buffering', session.locked && session.playing && session.buffering);
   const step = synced ? 'Synced. Watch together.'
     : ready ? 'Line them up, then lock sync'
     : loaded > 1 ? 'Waiting for both videos to respond'
