@@ -79,8 +79,8 @@ switch which picture is in front. You can resize it or use **Reset layout**.
   and your own cutout. **Reset look** restores the defaults and removes your pictures.
   **Full screen** expands TwinPlay; press **Esc** to exit.
 - The background can be a moving pattern (polygon lattice, skulls, ducks, money or dinosaurs)
-  that bends toward your pointer. Set its **Hue**, **Size** and **Spin**, pause it, or switch it
-  off. Reduced motion keeps it still and turns it off by default.
+  that bends toward your pointer. It is off until you turn it on. Set its **Hue**, **Size** and
+  **Spin**, or pause it. Reduced motion keeps it still.
   Under **Picture** you can use your own PNG, JPEG, WebP or GIF (under 5 MB, shown as a still
   image). It is saved only on your device; **Remove picture** deletes it.
 - **Popcorn Panic**, a mini game at the bottom of the page: steer the bucket with your mouse or

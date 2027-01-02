@@ -415,7 +415,7 @@ function resetLook() {
   removeCutout();
   Object.assign(settings, defaults);
   enabledChosen = false;
-  setEnabled(!reduced.matches);
+  setEnabled(false);
   save({ background: { ...settings } });
   forget('latticeEnabled');
   document.dispatchEvent(new Event('look-reset'));
@@ -487,10 +487,7 @@ document.documentElement.addEventListener('pointerleave', () => { target.strengt
 window.addEventListener('resize', schedule, { passive: true });
 document.addEventListener('visibilitychange', () => (document.hidden ? stop() : schedule()));
 new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-reduced.addEventListener('change', () => {
-  if (!enabledChosen) setEnabled(!reduced.matches);
-  else { show(); schedule(); }
-});
+reduced.addEventListener('change', () => { show(); schedule(); });
 
 chrome.storage.local.get(['latticeEnabled', 'background', 'backgroundImage', 'cutoutImage']).then((saved) => {
   const { latticeEnabled, background, backgroundImage, cutoutImage } = saved;
@@ -524,7 +521,7 @@ chrome.storage.local.get(['latticeEnabled', 'background', 'backgroundImage', 'cu
   }
   if (!enabledChosen) {
     enabledChosen = typeof latticeEnabled === 'boolean';
-    setEnabled(enabledChosen ? latticeEnabled : !reduced.matches);
+    setEnabled(enabledChosen && latticeEnabled);
   } else {
     show();
     schedule();
