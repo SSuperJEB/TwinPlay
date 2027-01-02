@@ -27,7 +27,7 @@ and I can try to fix or declutter it.
 
 ## Get started
 
-The screenshots below are from an earlier test build, using original generated videos—not
+The screenshots below are from an earlier test build, using original generated videos, not
 movie or creator footage. Some controls may look different now.
 
 ### 1. Install
@@ -56,7 +56,7 @@ it doesn't choose for you. You can also paste direct video links or use **Open f
 Click **Tap to sync**, then tap when you hear the same line in each video. Once they're
 locked, **Space** or the big play button pauses and plays them together.
 
-You can also match an on-screen timer with **Jump to**, then click **Lock sync**—or drag
+You can also match an on-screen timer with **Jump to**, then click **Lock sync**, or drag
 a timeline bar to line up matching moments. Use **−0.1 / +0.1** for small adjustments.
 
 ![TwinPlay timeline with two labeled sound-wave lanes and per-video controls](docs/screenshots/3-timeline.png)
@@ -159,7 +159,8 @@ shortcut in your browser's extension shortcut settings.
 - **Updating:** close TwinPlay, replace the extracted files with the new release, press
   **Reload** on its extensions-page card, reload the video tabs, and reopen TwinPlay.
 
-The release zip does not include the optional Windows-app helper from the source repository.
+The release zip does not include the optional Windows-app helper in the source repository's
+`scripts` folder.
 Still stuck or have an idea? [Open an issue](https://github.com/SSuperJEB/TwinPlay/issues).
 
 </details>

@@ -472,7 +472,7 @@ async function findVideos() {
 
   element('helperText').textContent = others.helperRunning
     ? 'Other Windows apps: connected. Click “Find videos” and choose an app on a video card.'
-    : 'To control another Windows video app, double-click Start-Helper.cmd in the TwinPlay folder, then click “Find videos”. The video stays in its own app.';
+    : 'To control another Windows video app, double-click scripts\\Start-Helper.cmd in the TwinPlay folder, then click “Find videos”. The video stays in its own app.';
   element('helperText').hidden = !settings.helper;
   const foundCount = countFoundVideos(available);
   session.message = foundCount > 0
@@ -1048,7 +1048,7 @@ inOrder(async () => {
   settings.vlcPassword = stored.vlcPassword ?? '';
   element('vlcPassword').value = settings.vlcPassword;
   // The Windows helper isn't part of the store package; only mention it when it's there.
-  settings.helper = await fetch(chrome.runtime.getURL('Start-Helper.cmd')).then((r) => r.ok, () => false);
+  settings.helper = await fetch(chrome.runtime.getURL('scripts/Start-Helper.cmd')).then((r) => r.ok, () => false);
   if (!settings.helper) element('otherApps').textContent = 'VLC';
   await findVideos();
 });
