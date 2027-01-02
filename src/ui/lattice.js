@@ -337,8 +337,8 @@ async function choosePicture(file) {
 }
 
 async function chooseCutout(file) {
-  if (!['image/png', 'image/webp'].includes(file.type)) return report('Choose a PNG or WebP cutout.');
-  if (file.size > maxCutoutBytes) return report('That cutout is too big. Choose one under 2 MB.');
+  if (!['image/png', 'image/webp'].includes(file.type)) return report('Choose a PNG or WebP sticker.');
+  if (file.size > maxCutoutBytes) return report('That sticker is too big. Choose one under 2 MB.');
   const request = ++cutoutRequest;
   let url;
   let image;
@@ -386,7 +386,7 @@ function removePicture() {
 }
 
 function resetLook() {
-  if (!confirm('Reset the look? This also removes your picture and cutout.')) return;
+  if (!confirm('Reset the look? This also removes your picture and sticker.')) return;
   removePicture();
   removeCutout();
   Object.assign(settings, defaults);
@@ -475,7 +475,7 @@ chrome.storage.local.get(['latticeEnabled', 'background', 'backgroundImage', 'cu
       cutout = image;
       show();
       schedule();
-    }).catch((error) => report('Couldn’t load your cutout. Choose it again.', error));
+    }).catch((error) => report('Couldn’t load your sticker. Choose it again.', error));
   }
   if (backgroundImage && !pictureRequest) {
     loadPicture(backgroundImage).then((image) => {
