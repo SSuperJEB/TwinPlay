@@ -13,12 +13,25 @@ const controls = {
 };
 const fileControl = byId('backgroundFile');
 const removeControl = byId('backgroundRemove');
+controls.cutoutUse = byId('cutoutUse');
+controls.cutoutSize = byId('cutoutSize');
+const cutoutFile = byId('cutoutFile');
+const cutoutRemove = byId('cutoutRemove');
+const cutoutTitle = byId('cutoutTitle');
+const cutoutIcon = byId('cutoutIcon');
 const pictureTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 const maxPictureBytes = 5 * 1024 * 1024;
+const maxCutoutBytes = 2 * 1024 * 1024;
 let picture = null;
 let pictureRequest = 0;
+let cutout = null;
+let cutoutRequest = 0;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const settings = { pattern: 'lattice', hue: 220, size: 72, spin: 15, opacity: 20, playing: true };
+const defaults = {
+  pattern: 'lattice', hue: 220, size: 72, spin: 15, opacity: 20, playing: true,
+  cutoutUse: 'both', cutoutSize: 96,
+};
+const settings = { ...defaults };
 const pointer = { x: 0, y: 0, strength: 0 };
 const target = { x: 0, y: 0, strength: 0 };
 let enabled = false;
@@ -102,7 +115,8 @@ const motifs = {
   },
 };
 
-const moving = () => settings.playing && !reduced.matches && settings.pattern !== 'custom';
+const inBackground = () => Boolean(cutout) && settings.cutoutUse !== 'accents';
+const moving = () => settings.playing && !reduced.matches && (settings.pattern !== 'custom' || inBackground());
 
 function schedule() {
   if (enabled && context && !frame && !document.hidden) frame = requestAnimationFrame(render);
@@ -163,8 +177,14 @@ function drawMotifs(width, height, color, scale) {
     motifs[settings.pattern](art);
     spriteKey = key;
   }
+  drawTiles(sprite, size, 0.2, width, height);
+}
+
+// Repeats one image across the window, drifting and bending toward the pointer.
+function drawTiles(image, size, alpha, width, height) {
+  const longest = Math.max(image.width, image.height);
   const gap = size * 1.65;
-  context.globalAlpha = 0.2;
+  context.globalAlpha = alpha;
   for (let j = 0; j <= height / gap + 1; j++) {
     for (let i = -1; i <= width / gap + 1; i++) {
       const seed = i * 1.7 + j * 2.3;
@@ -173,11 +193,13 @@ function drawMotifs(width, height, color, scale) {
         j * gap + Math.cos(time * 0.4 + seed) * size * 0.18,
         size * 2,
       );
-      const side = size * (1 + pull * 0.3);
+      const side = size * (1 + pull * 0.3) / longest;
+      const w = image.width * side;
+      const h = image.height * side;
       context.save();
       context.translate(x, y);
       context.rotate(time * settings.spin / 60 + pull * 0.8);
-      context.drawImage(sprite, -side / 2, -side / 2, side, side);
+      context.drawImage(image, -w / 2, -h / 2, w, h);
       context.restore();
     }
   }
@@ -232,6 +254,11 @@ function render(now) {
   if (settings.pattern === 'custom') drawPicture(innerWidth, innerHeight);
   else if (settings.pattern === 'lattice') drawLattice(innerWidth, innerHeight, color);
   else drawMotifs(innerWidth, innerHeight, color, scale);
+  if (inBackground()) {
+    // A faded picture dims the whole canvas, so the cutout is drawn stronger to match.
+    const alpha = settings.pattern === 'custom' ? Math.min(1, 25 / settings.opacity) : 0.25;
+    drawTiles(cutout, settings.cutoutSize, alpha, innerWidth, innerHeight);
+  }
   const settling = !reduced.matches && (Math.abs(pointer.x - target.x) > 0.5
     || Math.abs(pointer.y - target.y) > 0.5
     || Math.abs(pointer.strength - target.strength) > 0.01);
@@ -253,11 +280,19 @@ function show() {
   playControl.textContent = reduced.matches ? 'Still (reduced motion)' : settings.playing ? 'Pause motion' : 'Play motion';
   playControl.disabled = reduced.matches || !enabled;
   for (const [name, control] of Object.entries(controls)) control.value = settings[name];
-  const custom = settings.pattern === 'custom';
-  for (const control of [controls.hue, controls.spin]) control.closest('label').hidden = custom;
-  controls.opacity.closest('label').hidden = !custom;
-  playControl.hidden = custom;
+  const still = settings.pattern === 'custom' && !inBackground();
+  controls.hue.closest('label').hidden = settings.pattern === 'custom';
+  controls.spin.closest('label').hidden = still;
+  controls.opacity.closest('label').hidden = settings.pattern !== 'custom';
+  playControl.hidden = still;
   removeControl.hidden = !picture;
+  cutoutRemove.hidden = !cutout;
+  const accents = Boolean(cutout) && settings.cutoutUse !== 'background';
+  cutoutTitle.hidden = cutoutIcon.hidden = !accents;
+  if (accents) {
+    cutoutTitle.src = cutoutIcon.src = cutout.src;
+    cutoutTitle.style.height = `${Math.min(settings.cutoutSize, 160)}px`;
+  }
 }
 
 function loadPicture(url) {
@@ -270,9 +305,9 @@ function loadPicture(url) {
 }
 
 // Shrinks the picture on this device so it is small enough to keep in extension storage.
-async function shrinkPicture(file) {
+async function shrinkPicture(file, maxWidth = 1280, maxHeight = 800) {
   const bitmap = await createImageBitmap(file);
-  const fit = Math.min(1, 1280 / bitmap.width, 800 / bitmap.height);
+  const fit = Math.min(1, maxWidth / bitmap.width, maxHeight / bitmap.height);
   const small = document.createElement('canvas');
   small.width = Math.max(1, Math.round(bitmap.width * fit));
   small.height = Math.max(1, Math.round(bitmap.height * fit));
@@ -301,13 +336,65 @@ async function choosePicture(file) {
   save({ backgroundImage: url, background: { ...settings }, latticeEnabled: true });
 }
 
+async function chooseCutout(file) {
+  if (!['image/png', 'image/webp'].includes(file.type)) return report('Choose a PNG or WebP cutout.');
+  if (file.size > maxCutoutBytes) return report('That cutout is too big. Choose one under 2 MB.');
+  const request = ++cutoutRequest;
+  let url;
+  let image;
+  try {
+    url = await shrinkPicture(file, 320, 320);
+    image = await loadPicture(url);
+  } catch (error) {
+    return report('That file couldn’t be opened as a picture.', error);
+  }
+  if (request !== cutoutRequest) return;
+  cutout = image;
+  settingsChosen = true;
+  report('');
+  const values = { cutoutImage: url, background: { ...settings } };
+  if (inBackground()) {
+    enabledChosen = values.latticeEnabled = true;
+    setEnabled(true);
+  } else {
+    show();
+    schedule();
+  }
+  save(values);
+}
+
+function forget(key) {
+  saving = saving.then(() => chrome.storage.local.remove(key))
+    .catch((error) => report('Couldn’t remove the saved picture.', error));
+}
+
+function removeCutout() {
+  cutoutRequest++;
+  cutout = null;
+  report('');
+  show();
+  schedule();
+  forget('cutoutImage');
+}
+
 function removePicture() {
   pictureRequest++;
   picture = null;
   report('');
   change('pattern', 'lattice');
-  saving = saving.then(() => chrome.storage.local.remove('backgroundImage'))
-    .catch((error) => report('Couldn’t remove the saved picture.', error));
+  forget('backgroundImage');
+}
+
+function resetLook() {
+  if (!confirm('Reset the look? This also removes your picture and cutout.')) return;
+  removePicture();
+  removeCutout();
+  Object.assign(settings, defaults);
+  enabledChosen = false;
+  setEnabled(!reduced.matches);
+  save({ background: { ...settings } });
+  forget('latticeEnabled');
+  document.dispatchEvent(new Event('look-reset'));
 }
 
 function setEnabled(value) {
@@ -352,7 +439,15 @@ fileControl.addEventListener('change', () => {
   if (file) choosePicture(file);
 });
 removeControl.addEventListener('click', removePicture);
-for (const name of ['hue', 'size', 'spin', 'opacity']) {
+cutoutFile.addEventListener('change', () => {
+  const [file] = cutoutFile.files;
+  cutoutFile.value = '';
+  if (file) chooseCutout(file);
+});
+cutoutRemove.addEventListener('click', removeCutout);
+byId('lookReset').addEventListener('click', resetLook);
+controls.cutoutUse.addEventListener('change', () => change('cutoutUse', controls.cutoutUse.value));
+for (const name of ['hue', 'size', 'spin', 'opacity', 'cutoutSize']) {
   controls[name].addEventListener('input', () => change(name, Number(controls[name].value)));
 }
 
@@ -372,8 +467,16 @@ reduced.addEventListener('change', () => {
   else { show(); schedule(); }
 });
 
-chrome.storage.local.get(['latticeEnabled', 'background', 'backgroundImage']).then((saved) => {
-  const { latticeEnabled, background, backgroundImage } = saved;
+chrome.storage.local.get(['latticeEnabled', 'background', 'backgroundImage', 'cutoutImage']).then((saved) => {
+  const { latticeEnabled, background, backgroundImage, cutoutImage } = saved;
+  if (cutoutImage && !cutoutRequest) {
+    loadPicture(cutoutImage).then((image) => {
+      if (cutoutRequest) return;
+      cutout = image;
+      show();
+      schedule();
+    }).catch((error) => report('Couldn’t load your cutout. Choose it again.', error));
+  }
   if (backgroundImage && !pictureRequest) {
     loadPicture(backgroundImage).then((image) => {
       if (pictureRequest) return;
@@ -386,11 +489,12 @@ chrome.storage.local.get(['latticeEnabled', 'background', 'backgroundImage']).th
     if (['lattice', 'custom'].includes(background.pattern) || Object.hasOwn(motifs, background.pattern)) {
       settings.pattern = background.pattern;
     }
-    for (const name of ['hue', 'size', 'spin', 'opacity']) {
+    for (const name of ['hue', 'size', 'spin', 'opacity', 'cutoutSize']) {
       if (Number.isFinite(background[name])) {
         settings[name] = Math.min(Number(controls[name].max), Math.max(Number(controls[name].min), background[name]));
       }
     }
+    if (['both', 'background', 'accents'].includes(background.cutoutUse)) settings.cutoutUse = background.cutoutUse;
     if (typeof background.playing === 'boolean') settings.playing = background.playing;
   }
   if (!enabledChosen) {

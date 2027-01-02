@@ -894,6 +894,9 @@ const timeline = createTimeline(element('timeline'), {
 
 let themeChanged = false;
 let themeWriting = Promise.resolve();
+let accent = null;
+let accentChanged = false;
+const isColor = (value) => /^#[0-9a-f]{6}$/i.test(value);
 const savedThemes = { dark: 0, dim: 7.5, light: 100 };
 function mixThemeColor(first, last, amount) {
   return first.map((value, index) => value * (1 - amount) + last[index] * amount);
@@ -948,7 +951,7 @@ function setTheme(brightness) {
   root.style.setProperty('--soft', cssColor(soft));
   for (const [name, dark, light] of [
     ['--good', '#6fe08a', '#17703a'], ['--warn', '#ffc95c', '#835400'],
-    ['--bad', '#ff6f7d', '#ae213e'], ['--accent', '#b9f55a', '#436e09'],
+    ['--bad', '#ff6f7d', '#ae213e'], ['--accent', accent ?? '#b9f55a', accent ?? '#436e09'],
   ]) root.style.setProperty(name, cssColor(adjusted(darkText ? light : dark)));
   root.style.setProperty('--on-accent', darkText ? '#fff' : '#000');
   root.style.setProperty('--accent-hover', getComputedStyle(root).getPropertyValue('--accent'));
@@ -957,7 +960,7 @@ function setTheme(brightness) {
   root.style.setProperty('--bar-tint', `${13 * spread}%`);
   videoColors = (darkText ? LIGHT_COLORS : COLORS).map((color) => cssColor(adjusted(color)));
   element('theme').value = brightness;
-  element('theme').style.setProperty('--level', `${brightness}%`);
+  element('accent').value = accent ?? (darkText ? '#436e09' : '#b9f55a');
   element('theme').setAttribute('aria-valuetext', `${brightness}%`);
   for (const [video, card] of cards) {
     video.color = colorFor(video.id);
@@ -973,9 +976,26 @@ element('theme').oninput = (event) => {
   themeWriting = themeWriting.then(() => chrome.storage.local.set({ theme, brightness }))
     .catch((error) => say(`Couldn’t save the theme: ${error.message}`));
 };
-chrome.storage.local.get(['theme', 'brightness']).then(({ theme, brightness }) => {
-  if (themeChanged) return;
-  if (Number.isFinite(brightness) && brightness >= 0 && brightness <= 100) setTheme(brightness);
+element('accent').oninput = (event) => {
+  accentChanged = true;
+  accent = event.target.value;
+  const chosen = accent;
+  setTheme(Number(element('theme').value));
+  themeWriting = themeWriting.then(() => chrome.storage.local.set({ accent: chosen }))
+    .catch((error) => say(`Couldn’t save the accent colour: ${error.message}`));
+};
+document.addEventListener('look-reset', () => {
+  themeChanged = accentChanged = true;
+  accent = null;
+  setTheme(0);
+  themeWriting = themeWriting.then(() => chrome.storage.local.set({ theme: currentTheme, brightness: 0 }))
+    .then(() => chrome.storage.local.remove('accent'))
+    .catch((error) => say(`Couldn’t reset the colours: ${error.message}`));
+});
+chrome.storage.local.get(['theme', 'brightness', 'accent']).then(({ theme, brightness, accent: saved }) => {
+  if (!accentChanged && isColor(saved)) accent = saved;
+  if (themeChanged) setTheme(Number(element('theme').value));
+  else if (Number.isFinite(brightness) && brightness >= 0 && brightness <= 100) setTheme(brightness);
   else if (Object.hasOwn(savedThemes, theme)) setTheme(savedThemes[theme]);
   else setTheme(0);
 }).catch((error) => say(`Couldn’t load the theme: ${error.message}`));

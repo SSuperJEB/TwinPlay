@@ -73,21 +73,20 @@ summary { cursor: pointer; }
 kbd { font: 600 11px/1 "Segoe UI", sans-serif; background: var(--raised); border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; }
 
 header { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.theme-choice { display: flex; align-items: center; gap: 6px; color: var(--soft); }
-header .theme-choice { position: relative; display: block; margin: 0; padding: 0; border: 0; background: transparent; }
-.theme-choice summary { padding: 5px 11px; border: 1px solid var(--line); border-radius: 8px; }
-.theme-choice summary:hover { background: var(--hover); }
-.theme-menu { position: absolute; z-index: 20; right: 0; top: 100%; display: grid; justify-items: center; gap: 6px; padding: 10px 12px; color: #20212b; background: #f9f8f5; border: 1px solid #898b99; border-radius: 8px; box-shadow: 0 6px 18px #0006; }
-.theme-slider-row { display: flex; align-items: stretch; gap: 8px; height: 110px; }
-.theme-menu input[type=range] { appearance: none; writing-mode: vertical-lr; direction: rtl; width: 18px; height: 110px; margin: 0; border: 1px solid #6b7890; border-radius: 9px; background: linear-gradient(to top, #286bd7 var(--level, 0%), #fff var(--level, 0%)); }
-.theme-menu input[type=range]::-webkit-slider-thumb { appearance: none; width: 22px; height: 12px; border: 1px solid #31496c; border-radius: 6px; background: #fff; cursor: grab; }
-.theme-menu input[type=range]:focus-visible { outline-color: #1453b3; }
-.lattice-toggle { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; }
-.background-menu { position: absolute; z-index: 20; right: 0; top: 100%; display: grid; gap: 8px; width: 220px; padding: 12px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px #0006; font-size: 12px; }
-.background-menu label { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 6px; }
-.background-menu .lattice-toggle { display: flex; }
-.background-menu input[type=checkbox] { width: auto; margin: 0; padding: 0; }
-.background-menu input[type=range] { width: 100%; }
+header .look-choice { position: relative; display: block; margin: 0; padding: 0; border: 0; background: transparent; }
+.look-choice summary { display: flex; align-items: center; gap: 6px; padding: 5px 13px; border: 1px solid var(--accent); border-radius: 999px; }
+.look-choice summary::-webkit-details-marker { display: none; }
+.look-choice summary:hover { background: var(--hover); }
+.look-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + 6px); display: grid; gap: 8px; width: min(280px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow: auto; padding: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 16px; box-shadow: 0 14px 32px #0007; font-size: 12px; }
+.look-menu h2 { margin-top: 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.look-menu h2:first-child { margin-top: 0; }
+.look-menu label { display: grid; grid-template-columns: 66px 1fr; align-items: center; gap: 8px; }
+.look-menu .lattice-toggle { display: flex; }
+.look-menu input[type=checkbox] { width: auto; margin: 0; padding: 0; }
+.look-menu input[type=color] { width: 48px; height: 28px; padding: 2px; }
+.look-menu input[type=range] { width: 100%; }
+.cutout-mark { max-width: 40vw; object-fit: contain; pointer-events: none; }
+#cutoutIcon { width: 18px; height: 18px; }
 #latticeMessage { font-size: 12px; }
 /* Cards let a little of the pattern through so it stays visible behind them. */
 .has-background > section, .has-background > details { background: color-mix(in srgb, var(--surface) 86%, transparent); }

@@ -9,6 +9,7 @@
 <body>
 <canvas id="backgroundLattice" aria-hidden="true" hidden></canvas>
 <header>
+  <img id="cutoutTitle" class="cutout-mark" alt="" hidden>
   <h1>TwinPlay</h1>
   <button id="stopSharing" title="Ends the live views. The sound wave collected so far stays on the timeline." hidden>Stop sharing</button>
   <button id="fullscreen" class="quiet">Full screen</button>
@@ -16,9 +17,13 @@
   <button id="add" class="quiet">+ Add video</button>
   <button id="arrange" class="quiet" title="Put each browser video in its own window">Side by side</button>
   <button id="help" class="quiet">How it works</button>
-  <details class="theme-choice" name="headerMenu">
-    <summary>Background</summary>
-    <div class="background-menu">
+  <details class="look-choice">
+    <summary><img id="cutoutIcon" class="cutout-mark" alt="" hidden>Look</summary>
+    <div class="look-menu">
+      <h2>Colour</h2>
+      <label>Brightness <input id="theme" type="range" min="0" max="100" step="any" value="0" aria-label="Brightness, dark to light" aria-valuetext="0%"></label>
+      <label>Accent <input id="accent" type="color" value="#b9f55a"></label>
+      <h2>Background</h2>
       <label class="lattice-toggle"><input id="latticeEnabled" type="checkbox"> Background on</label>
       <label>Pattern
         <select id="backgroundPattern">
@@ -37,17 +42,17 @@
       <label>Size <input id="backgroundSize" type="range" min="40" max="120" value="72"></label>
       <label>Spin <input id="backgroundSpin" type="range" min="0" max="100" value="15"></label>
       <button id="backgroundPlay" type="button">Pause motion</button>
+      <h2>Your cutout</h2>
+      <label>Image <input id="cutoutFile" type="file" accept="image/png,image/webp"></label>
+      <label>Use in <select id="cutoutUse">
+          <option value="both">Background and accents</option>
+          <option value="background">Background only</option>
+          <option value="accents">Title and icons only</option>
+        </select></label>
+      <label>Size <input id="cutoutSize" type="range" min="24" max="320" value="96"></label>
+      <button id="cutoutRemove" type="button" hidden>Remove cutout</button>
       <span id="latticeMessage" role="status" hidden></span>
-    </div>
-  </details>
-  <details class="theme-choice" name="headerMenu">
-    <summary>Theme</summary>
-    <div class="theme-menu">
-      <span>Light</span>
-      <div class="theme-slider-row">
-        <input id="theme" type="range" min="0" max="100" step="any" value="0" aria-label="Theme brightness" aria-valuetext="0%">
-      </div>
-      <span>Dark</span>
+      <button id="lookReset" type="button">Reset look</button>
     </div>
   </details>
 </header>
@@ -67,8 +72,7 @@
   <p class="guide-note">Tab sharing is optional for sync; use it for website live views and sound waves. If a player disconnects, TwinPlay tries to hold the others and reconnect. If needed, use <b>Find videos</b> and line them up again. Choose <b>Compact</b> or <b>Hidden</b> in the timeline header to make more room. For help, generate a local <b>Support report</b> below.</p>
   <h3 class="guide-buttons-title">What the buttons do</h3>
   <ul class="guide-buttons">
-    <li><b>Background</b> — pick a moving pattern or your own picture, or switch it off.</li>
-    <li><b>Theme</b> — adjust brightness; TwinPlay remembers your choice.</li>
+    <li><b>Look</b> — change brightness, accent colour and background, or add your own cutout.</li>
     <li><b>Find videos</b> — refreshes the list of open videos and available players; choose one on each card.</li>
     <li><b>+ Add video</b> — adds another video card and unlocks sync.</li>
     <li><b>Side by side</b> — arranges your selected browser tabs in separate windows.</li>

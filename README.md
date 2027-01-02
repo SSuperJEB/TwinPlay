@@ -32,7 +32,7 @@ movie or creator footage. Some controls may look different now.
 
 ### 1. Install
 
-1. Download **twinplay-1.4.13.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
+1. Download **twinplay-1.4.14.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
    under **Assets**. Don't choose the source-code zip.
 2. Unzip it to a folder you can keep. The folder you select must directly contain
    `manifest.json`.
@@ -75,13 +75,17 @@ switch which picture is in front. You can resize it or use **Reset layout**.
 <details>
 <summary><b>More controls, sharing, and sound wave</b></summary>
 
-- **Theme** opens a brightness slider and remembers your choice. **Full screen** expands
-  TwinPlay; press **Esc** to exit.
-- **Background** picks a moving pattern (polygon lattice, skulls, ducks, money or dinosaurs)
+- **Look** holds everything about appearance: **Brightness**, **Accent** colour, the background
+  and your own cutout. **Reset look** restores the defaults and removes your pictures.
+  **Full screen** expands TwinPlay; press **Esc** to exit.
+- The background can be a moving pattern (polygon lattice, skulls, ducks, money or dinosaurs)
   that bends toward your pointer. Set its **Hue**, **Size** and **Spin**, pause it, or switch it
   off. Reduced motion keeps it still and turns it off by default.
   Under **Picture** you can use your own PNG, JPEG, WebP or GIF (under 5 MB, shown as a still
   image). It is saved only on your device; **Remove picture** deletes it.
+- **Your cutout** takes a transparent PNG or WebP (under 2 MB, resized to 320 px). Use it in the
+  background, beside the title and Look button, or both, and set its **Size**. It is saved only
+  on your device.
 - Each card shows **Synced**, **Slightly off**, or **Correcting** when its timing can be checked.
 - **+ Add video** adds a card and unlocks sync; **Remove** removes a card and unlocks it.
   **Unlock** pauses and releases the videos.
