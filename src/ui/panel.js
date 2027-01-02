@@ -1031,7 +1031,7 @@ for (const type of ['keydown', 'keyup']) {
   window.addEventListener(type, (event) => {
     const action = shortcuts.actionFor(event.code);
     if (!action || event.ctrlKey || event.altKey || event.metaKey) return;
-    if (event.target.matches('input, select, #twins, #eggDancer')) return;
+    if (event.target.matches('input, select, #twins, #eggDancer, #eggTargetsClear')) return;
     if (event.target.closest('.screen-controls, .screen-layout-head, #overlayHelp, #guide, #shortcuts, .keys, #watchSection, .timeline-view')) return;
     // Before locking, a focused player keeps its own Space and arrow keys.
     if (event.target.matches('video') && !session.locked && action !== 'tap') return;

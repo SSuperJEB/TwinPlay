@@ -190,12 +190,68 @@ let openingEgg = false;
 let eggWindow;
 let eggTab;
 
+// Pictures the viewer adds for Rick to knock over. Shrunk and kept only in this browser.
+const eggTargetFiles = document.getElementById('eggTargetFiles');
+const eggTargetsClear = document.getElementById('eggTargetsClear');
+let eggTargets = [];
+
+function showEggTargets() {
+  eggTargetsClear.hidden = eggTargets.length === 0;
+  if (!egg.hidden && !reduced.matches) placeEggCup(1);
+}
+
+chrome.storage.local.get('eggTargets').then(({ eggTargets: saved }) => {
+  eggTargets = Array.isArray(saved) ? saved : [];
+  showEggTargets();
+});
+
+async function shrink(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 240 / Math.max(bitmap.width, bitmap.height));
+  const canvas = new OffscreenCanvas(Math.round(bitmap.width * scale), Math.round(bitmap.height * scale));
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.85 });
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(blob);
+  });
+}
+
+eggTargetFiles.onchange = async () => {
+  const files = [...eggTargetFiles.files].slice(0, 6);
+  eggTargetFiles.value = '';
+  try {
+    eggTargets = await Promise.all(files.map(shrink));
+    await chrome.storage.local.set({ eggTargets });
+  } catch {
+    eggTargets = [];
+    document.getElementById('message').textContent = 'Those pictures could not be used. Try PNG, JPEG or WebP.';
+  }
+  showEggTargets();
+};
+
+eggTargetsClear.onclick = async () => {
+  eggTargets = [];
+  await chrome.storage.local.remove('eggTargets');
+  showEggTargets();
+};
+
 function placeEggCup(bounce) {
   // Mirror the alternating Y animation to find Rick's height at the next side-wall bounce.
   const phase = (bounce * eggXTime / eggYTime) % 2;
   eggCup.style.setProperty('--cup-depth', 1 - Math.abs(phase - 1));
   eggCup.classList.toggle('egg-cup-left', bounce % 2 === 0);
-  eggCupLabel.textContent = eggPrizes[(bounce - 1) % eggPrizes.length];
+  if (eggTargets.length) {
+    const picture = new Image();
+    picture.alt = '';
+    picture.src = eggTargets[(bounce - 1) % eggTargets.length];
+    eggCup.replaceChildren(picture);
+  } else {
+    eggCup.replaceChildren('🏆', eggCupLabel);
+    eggCupLabel.textContent = eggPrizes[(bounce - 1) % eggPrizes.length];
+  }
 }
 
 eggDancer.addEventListener('animationiteration', (event) => {
