@@ -47,26 +47,34 @@
   --on-playhead: #fff;
 }
 
+/* Surfaces separate by fill and shadow; edges stay faint so they survive every brightness. */
+:root {
+  --edge: color-mix(in srgb, var(--line) 42%, transparent);
+  --lift: 0 1px 2px #0002, 0 12px 28px -18px #000b;
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { isolation: isolate; margin: 0 auto; padding: 16px; font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; background: var(--ground); color: var(--text); }
 #backgroundLattice { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
-h1 { font-size: 20px; letter-spacing: -.02em; margin: 0 auto 0 0; }
-h2 { font-size: 15px; margin: 0; }
+h1 { font-size: 23px; font-weight: 750; letter-spacing: -.035em; margin: 0 auto 0 0; }
+/* Two overlapping dots: the twins. */
+h1::after { content: ''; display: inline-block; width: 8px; height: 8px; margin: 0 8px 0 5px; border-radius: 50%; background: var(--accent); box-shadow: 5px 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+h2 { font-size: 15px; font-weight: 650; margin: 0; }
 p { margin: 0; }
 
 /* ---------- Controls ---------- */
 button, input, select, summary { font: inherit; color: inherit; }
-button { cursor: pointer; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; transition: background .18s var(--ease), border-color .18s var(--ease), scale .18s var(--ease); }
+button { cursor: pointer; background: var(--raised); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 12px; transition: background .18s var(--ease), border-color .18s var(--ease), scale .18s var(--ease); }
 button:hover:not(:disabled) { background: var(--hover); border-color: var(--line); }
 button:active:not(:disabled) { scale: .96; }
 button:disabled { opacity: .38; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-button.quiet { background: transparent; color: var(--soft); }
+button.quiet { background: transparent; border-color: transparent; color: var(--soft); }
 button.quiet:hover:not(:disabled) { color: var(--text); }
 button.primary { background: var(--accent); color: var(--on-accent); font-weight: 650; }
 button.primary:hover:not(:disabled) { background: var(--accent-hover); }
-input:not([type=range]), select { width: 100%; background: var(--ground); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 0; }
+input:not([type=range]), select { width: 100%; background: var(--ground); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 8px; padding: 7px 10px; min-width: 0; }
 input::placeholder { color: var(--soft); }
 input[type=range] { accent-color: var(--video, var(--accent)); width: 110px; vertical-align: middle; }
 summary { cursor: pointer; }
@@ -78,8 +86,11 @@ header .look-choice { position: relative; display: block; margin: 0; padding: 0;
 .look-choice summary::-webkit-details-marker { display: none; }
 .look-choice summary:hover { background: var(--hover); }
 .look-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + 6px); display: grid; gap: 8px; width: min(280px, calc(100vw - 32px)); max-height: calc(100vh - 90px); overflow: auto; padding: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 16px; box-shadow: 0 14px 32px #0007; font-size: 12px; }
-.look-menu h2 { margin-top: 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-.look-menu h2:first-child { margin-top: 0; }
+.look-menu h2 { margin-top: 10px; padding-top: 12px; font-size: 14px; border-top: 1px solid var(--edge); }
+.look-menu h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.look-menu input[type=file] { border: 0; background: transparent; padding: 0; color: var(--soft); }
+.look-menu ::file-selector-button { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--edge); border-radius: 999px; padding: 4px 10px; margin-right: 6px; cursor: pointer; }
+.look-menu #lookReset { justify-self: end; margin-top: 8px; background: transparent; color: var(--soft); text-decoration: underline; }
 .look-menu label { display: grid; grid-template-columns: 66px 1fr; align-items: center; gap: 8px; }
 .look-menu .lattice-toggle { display: flex; }
 .look-menu input[type=checkbox] { width: auto; margin: 0; padding: 0; }
@@ -90,8 +101,11 @@ header .look-choice { position: relative; display: block; margin: 0; padding: 0;
 #latticeMessage { font-size: 12px; }
 /* Cards let a little of the pattern through so it stays visible behind them. */
 .has-background > section, .has-background > details { background: color-mix(in srgb, var(--surface) 86%, transparent); }
+/* Text that sits directly on a custom background gets its own backing. */
+.has-background > header, .has-background > .keys, .has-background .screen-layout-head, .has-background #overlayHelp, .has-background > #message:not(:empty) { padding: 6px 10px; border-radius: 12px; background: color-mix(in srgb, var(--ground) 88%, transparent); }
 #message { min-height: 1.45em; margin: 6px 0 10px; color: var(--soft); }
-section, details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; }
+section, details { background: var(--surface); border: 1px solid var(--edge); border-radius: 16px; padding: 14px; margin-top: 12px; }
+summary { font-weight: 600; }
 #tapPanel { margin: 0 0 12px; }
 #timeline { margin-top: 0; }
 .hint, .empty { color: var(--soft); }
@@ -160,7 +174,7 @@ section, details { background: var(--surface); border: 1px solid var(--line); bo
 
 /* ---------- Timeline ---------- */
 .timeline-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.segmented { display: flex; background: var(--ground); border: 1px solid var(--line); border-radius: 9px; padding: 2px; }
+.segmented { display: flex; background: var(--ground); border: 1px solid var(--edge); border-radius: 9px; padding: 2px; }
 .segmented button { background: transparent; border-color: transparent; color: var(--soft); font-size: 12px; padding: 4px 10px; }
 .segmented button[aria-pressed=true] { background: var(--raised); border-color: var(--line); color: var(--text); }
 .timeline-head .hint { font-size: 12px; }
@@ -195,18 +209,22 @@ section, details { background: var(--surface); border: 1px solid var(--line); bo
 .playhead span { position: absolute; bottom: 100%; left: 50%; translate: -50%; background: var(--playhead); color: var(--on-playhead); border-radius: 4px; padding: 0 5px; font-size: 10px; font-weight: 700; line-height: 1.4; }
 
 /* ---------- Transport ---------- */
-#transport { position: sticky; top: 0; z-index: 2; display: grid; justify-items: center; gap: 10px; padding: 12px 0; background: var(--ground); }
-#clock { font-size: 44px; font-weight: 650; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+#transport { position: sticky; top: 0; z-index: 2; display: grid; justify-items: center; gap: 10px; padding: 14px; background: var(--raised); border-radius: 22px; box-shadow: var(--lift); }
+#transport button:not(.primary, .play) { background: var(--surface); }
+#clock { font-size: 46px; font-weight: 700; letter-spacing: -.035em; line-height: 1; font-variant-numeric: tabular-nums; }
+#lock.primary { padding-inline: 20px; }
+#lock.primary:not(:disabled) { box-shadow: 0 8px 18px -8px var(--accent); }
 .buttons { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .round { width: 48px; height: 48px; border-radius: 50%; padding: 0; font-weight: 600; }
-.round.play { width: 68px; height: 68px; background: var(--accent); color: var(--on-accent); box-shadow: 0 8px 20px -8px #000; }
+.round.play { width: 72px; height: 72px; background: var(--accent); color: var(--on-accent); border: 0; }
+.round.play:not(:disabled) { box-shadow: 0 12px 24px -8px var(--accent), inset 0 -3px 0 #0003; }
 .round.play:hover:not(:disabled) { background: var(--accent-hover); }
 .play svg { width: 32px; height: 32px; fill: currentColor; }
 .icon-pause, .playing .icon-play { display: none; }
 .playing .icon-pause { display: inline; }
 /* Wide windows put the controls in one row, which leaves more height for the videos. */
 @media (min-width: 900px) {
-  #transport { grid-template-columns: repeat(3, auto); justify-content: center; align-items: center; gap: 32px; padding: 8px 0; }
+  #transport { grid-template-columns: repeat(3, auto); justify-content: center; align-items: center; gap: 32px; padding: 8px 14px; }
 }
 #stopSharing { border-color: var(--warn); }
 
@@ -216,7 +234,7 @@ section, details { background: var(--surface); border: 1px solid var(--line); bo
 
 /* ---------- Video cards ---------- */
 #cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; display: grid; gap: 9px; align-content: start; min-width: 0; }
+.card { background: linear-gradient(color-mix(in srgb, var(--video) 12%, var(--surface)), var(--surface) 84px); border: 1px solid var(--edge); box-shadow: var(--lift); border-radius: 18px; padding: 16px; margin-top: 12px; display: grid; gap: 9px; align-content: start; min-width: 0; }
 #cards .card { margin-top: 0; }
 .card-head { display: flex; align-items: center; gap: 8px; }
 .card h2 { color: var(--video); }
@@ -230,6 +248,9 @@ section, details { background: var(--surface); border: 1px solid var(--line); bo
 .offset { float: right; margin-top: 12px; }
 .nudges { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .nudges button { padding: 6px 0; font-size: 12px; }
+.nudges button:not(.play-one) { background: var(--ground); border-color: transparent; color: var(--soft); }
+.nudges button:not(.play-one):hover:not(:disabled) { color: var(--text); border-color: var(--line); }
+.nudges .play-one { font-weight: 650; }
 .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .card-foot .jump { width: 140px; }
 .card-foot label { white-space: nowrap; color: var(--soft); font-size: 12px; }
@@ -242,7 +263,7 @@ section, details { background: var(--surface); border: 1px solid var(--line); bo
 
 /* ---------- Recent watches ---------- */
 #watches { list-style: none; margin: 8px 0 0; padding: 0; }
-#watches li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+#watches li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--edge); }
 #watches .bookmarks { flex-basis: 100%; }
 #watches .watch-name { background: transparent; }
 #watches .watch-name:hover, #watches .watch-name:focus { border-color: var(--line); }

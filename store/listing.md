@@ -99,7 +99,7 @@ Tab sharing is optional and starts only from **Show here + sound wave**. No acco
    answers above against the actual package and each store's current questions.
 4. Review the five 1280 × 800 test-footage screenshots above; replace any that no longer
    represent the interface. Chrome requires at least one; Edge accepts up to six.
-5. Upload `dist/twinplay-1.4.14.zip` in the
+5. Upload `dist/twinplay-1.4.15.zip` in the
    [Chrome dashboard](https://chrome.google.com/webstore/devconsole) and/or
    [Edge Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/public/login).
    Complete the listing, support details, privacy forms and reviewer notes, then review
