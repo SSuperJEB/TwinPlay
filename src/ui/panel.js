@@ -4,7 +4,7 @@
 
 import * as sync from '../sync/sync.js';
 import { session, chosenVideos, isReady } from '../sync/sync.js';
-import { settings, findTabVideos, findVideosInTab, findOtherVideos } from '../sync/sources.js';
+import { settings, findTabVideos, findVideosInTab, findOtherVideos, countFoundVideos } from '../sync/sources.js';
 import { hookKeys } from '../extension/page.js';
 import { createTimeline } from './timeline.js';
 import { isTapping, tapInstructions, startTapping, tap, cancelTapping } from '../sync/tap.js';
@@ -326,7 +326,10 @@ function timelineNotes() {
 function describeView(video) {
   const { source, status } = video;
   if (!source) {
-    return { help: 'Open a video file or paste a direct video link to watch it here. For websites, use “Find videos”.' };
+    return {
+      button: 'Show here + sound wave',
+      help: 'For a website, click “Find videos” and choose a video first. Or open a file or paste a direct video link.',
+    };
   }
   if (!status) return { help: sync.disconnectMessage(source) };
   if (source.kind === 'vlc') return { help: 'Plays in VLC. TwinPlay controls it but can’t show it or draw its sound wave.' };
@@ -471,8 +474,9 @@ async function findVideos() {
     ? 'Other Windows apps: connected. Click “Find videos” and choose an app on a video card.'
     : 'To control another Windows video app, double-click Start-Helper.cmd in the TwinPlay folder, then click “Find videos”. The video stays in its own app.';
   element('helperText').hidden = !settings.helper;
-  session.message = available.length > 0
-    ? `Found ${available.length} video${available.length === 1 ? '' : 's'}. Choose one in each card.`
+  const foundCount = countFoundVideos(available);
+  session.message = foundCount > 0
+    ? `Found ${foundCount} video${foundCount === 1 ? '' : 's'}. Choose one in each card.`
     : 'Paste a link into each card, or press play on your videos and click “Find videos”.';
 }
 

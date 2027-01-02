@@ -60,6 +60,12 @@ export async function findTabVideos() {
   return lists.flat().sort(longestFirst);
 }
 
+export function countFoundVideos(sources) {
+  return new Set(sources.map((source) => source.kind === 'tab'
+    ? `tab:${source.tabId}`
+    : `${source.kind}:${source.id}`)).size;
+}
+
 // ---------- Other Windows apps (through helper.ps1) ----------
 
 async function askHelper(path, body) {
