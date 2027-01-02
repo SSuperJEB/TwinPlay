@@ -32,7 +32,7 @@ movie or creator footage. Some controls may look different now.
 
 ### 1. Install
 
-1. Download **twinplay-1.4.15.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
+1. Download **twinplay-1.4.16.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
    under **Assets**. Don't choose the source-code zip.
 2. Unzip it to a folder you can keep. The folder you select must directly contain
    `manifest.json`.
@@ -83,6 +83,8 @@ switch which picture is in front. You can resize it or use **Reset layout**.
   off. Reduced motion keeps it still and turns it off by default.
   Under **Picture** you can use your own PNG, JPEG, WebP or GIF (under 5 MB, shown as a still
   image). It is saved only on your device; **Remove picture** deletes it.
+- **Mini game** at the bottom of the page: tap when the marker is in the middle. Your best
+  streak is saved on your device.
 - **Your cutout** takes a transparent PNG or WebP (under 2 MB, resized to 320 px). Use it in the
   background, beside the title and Look button, or both, and set its **Size**. It is saved only
   on your device.

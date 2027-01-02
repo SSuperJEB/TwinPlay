@@ -26,7 +26,7 @@ Kept in the browser's local extension storage, which is not synced:
 - Up to eight recent unpinned watches, plus up to 20 watches with saved sync presets: page or
   video addresses, file names and sizes, watch names, positions, timing offsets, volume levels,
   and any bookmark names and positions you save
-- Your video layout, timeline display, theme, accent colour, background settings, reduced-size copies of any background picture or cutout you choose (never uploaded), shortcut keys, and whether you have closed the first-run guide
+- Your video layout, timeline display, theme, accent colour, background settings, reduced-size copies of any background picture or cutout you choose (never uploaded), shortcut keys, your mini game best score, and whether you have closed the first-run guide
 - The VLC web password, only if you enter one (stored unencrypted)
 
 ## Network connections

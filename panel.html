@@ -11,6 +11,7 @@
 <header>
   <img id="cutoutTitle" class="cutout-mark" alt="" hidden>
   <h1>TwinPlay</h1>
+  <button id="mascot" type="button" aria-label="Say hi to the TwinPlay mascot"><img src="icons/icon128.png" alt="" draggable="false"></button>
   <button id="stopSharing" title="Ends the live views. The sound wave collected so far stays on the timeline." hidden>Stop sharing</button>
   <button id="fullscreen" class="quiet">Full screen</button>
   <button id="find" class="quiet" title="Refresh the list of videos in open tabs and available players. Press play in a tab first if it isn't found.">Find videos</button>
@@ -219,6 +220,18 @@
   <p id="helperText" hidden></p>
 </details>
 
+<details id="game">
+  <summary>Mini game: hit the middle</summary>
+  <p class="hint">Tap when the marker is in the middle. Hits in a row make it faster.</p>
+  <div id="gameBar" aria-hidden="true"><span class="zone"></span><span id="gameMarker"></span></div>
+  <div class="game-row">
+    <button id="gameHit" class="primary" type="button">Tap!</button>
+    <span>Streak <b id="gameStreak">0</b></span>
+    <span>Best <b id="gameBest">0</b></span>
+    <span id="gameResult" role="status"></span>
+  </div>
+</details>
+
 <template id="cardTemplate">
   <article class="card">
     <div class="card-head">
@@ -278,5 +291,6 @@
 
 <script src="lattice.js" type="module"></script>
 <script src="panel.js" type="module"></script>
+<script src="fun.js" type="module"></script>
 </body>
 </html>
