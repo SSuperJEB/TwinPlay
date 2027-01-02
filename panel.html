@@ -16,7 +16,27 @@
   <button id="add" class="quiet">+ Add video</button>
   <button id="arrange" class="quiet" title="Put each browser video in its own window">Side by side</button>
   <button id="help" class="quiet">How it works</button>
-  <details class="theme-choice">
+  <details class="theme-choice" name="headerMenu">
+    <summary>Background</summary>
+    <div class="background-menu">
+      <label class="lattice-toggle"><input id="latticeEnabled" type="checkbox"> Background on</label>
+      <label>Pattern
+        <select id="backgroundPattern">
+          <option value="lattice">Polygon lattice (neutral)</option>
+          <option value="skulls">Skulls</option>
+          <option value="ducks">Ducks</option>
+          <option value="money">Money</option>
+          <option value="dinosaurs">Dinosaurs</option>
+        </select>
+      </label>
+      <label>Hue <input id="backgroundHue" type="range" min="0" max="360" value="220"></label>
+      <label>Size <input id="backgroundSize" type="range" min="40" max="120" value="72"></label>
+      <label>Spin <input id="backgroundSpin" type="range" min="0" max="100" value="15"></label>
+      <button id="backgroundPlay" type="button">Pause motion</button>
+      <span id="latticeMessage" role="status" hidden></span>
+    </div>
+  </details>
+  <details class="theme-choice" name="headerMenu">
     <summary>Theme</summary>
     <div class="theme-menu">
       <span>Light</span>
@@ -24,8 +44,6 @@
         <input id="theme" type="range" min="0" max="100" step="any" value="0" aria-label="Theme brightness" aria-valuetext="0%">
       </div>
       <span>Dark</span>
-      <label class="lattice-toggle"><input id="latticeEnabled" type="checkbox"> Background effect</label>
-      <span id="latticeMessage" role="status" hidden></span>
     </div>
   </details>
 </header>
@@ -45,7 +63,8 @@
   <p class="guide-note">Tab sharing is optional for sync; use it for website live views and sound waves. If a player disconnects, TwinPlay tries to hold the others and reconnect. If needed, use <b>Find videos</b> and line them up again. Choose <b>Compact</b> or <b>Hidden</b> in the timeline header to make more room. For help, generate a local <b>Support report</b> below.</p>
   <h3 class="guide-buttons-title">What the buttons do</h3>
   <ul class="guide-buttons">
-    <li><b>Theme</b> — adjust brightness or switch the background effect on or off; TwinPlay remembers your choices.</li>
+    <li><b>Background</b> — pick a moving pattern, its colour, size and spin, or switch it off.</li>
+    <li><b>Theme</b> — adjust brightness; TwinPlay remembers your choice.</li>
     <li><b>Find videos</b> — refreshes the list of open videos and available players; choose one on each card.</li>
     <li><b>+ Add video</b> — adds another video card and unlocks sync.</li>
     <li><b>Side by side</b> — arranges your selected browser tabs in separate windows.</li>

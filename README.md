@@ -32,7 +32,7 @@ movie or creator footage. Some controls may look different now.
 
 ### 1. Install
 
-1. Download **twinplay-1.4.11.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
+1. Download **twinplay-1.4.12.zip** from the [latest release](https://github.com/SSuperJEB/TwinPlay/releases/latest)
    under **Assets**. Don't choose the source-code zip.
 2. Unzip it to a folder you can keep. The folder you select must directly contain
    `manifest.json`.
@@ -77,8 +77,9 @@ switch which picture is in front. You can resize it or use **Reset layout**.
 
 - **Theme** opens a brightness slider and remembers your choice. **Full screen** expands
   TwinPlay; press **Esc** to exit.
-- The **Background effect** switch in Theme controls a subtle lattice that follows your pointer.
-  Reduced motion keeps it still and turns it off by default.
+- **Background** picks a moving pattern (polygon lattice, skulls, ducks, money or dinosaurs)
+  that bends toward your pointer. Set its **Hue**, **Size** and **Spin**, pause it, or switch it
+  off. Reduced motion keeps it still and turns it off by default.
 - Each card shows **Synced**, **Slightly off**, or **Correcting** when its timing can be checked.
 - **+ Add video** adds a card and unlocks sync; **Remove** removes a card and unlocks it.
   **Unlock** pauses and releases the videos.

@@ -83,8 +83,14 @@ header .theme-choice { position: relative; display: block; margin: 0; padding: 0
 .theme-menu input[type=range]::-webkit-slider-thumb { appearance: none; width: 22px; height: 12px; border: 1px solid #31496c; border-radius: 6px; background: #fff; cursor: grab; }
 .theme-menu input[type=range]:focus-visible { outline-color: #1453b3; }
 .lattice-toggle { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; }
-.theme-menu input[type=checkbox] { width: auto; margin: 0; padding: 0; accent-color: #286bd7; }
-#latticeMessage { max-width: 180px; font-size: 12px; }
+.background-menu { position: absolute; z-index: 20; right: 0; top: 100%; display: grid; gap: 8px; width: 220px; padding: 12px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px #0006; font-size: 12px; }
+.background-menu label { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 6px; }
+.background-menu .lattice-toggle { display: flex; }
+.background-menu input[type=checkbox] { width: auto; margin: 0; padding: 0; }
+.background-menu input[type=range] { width: 100%; }
+#latticeMessage { font-size: 12px; }
+/* Cards let a little of the pattern through so it stays visible behind them. */
+.has-background > section, .has-background > details { background: color-mix(in srgb, var(--surface) 86%, transparent); }
 #message { min-height: 1.45em; margin: 6px 0 10px; color: var(--soft); }
 section, details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; }
 #tapPanel { margin: 0 0 12px; }

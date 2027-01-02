@@ -1,189 +1,297 @@
-// Decorative background only; it never receives pointer events.
-function startLattice() {
-  const canvas = document.getElementById('backgroundLattice');
-  const gl = canvas.getContext('webgl', {
-    alpha: true, antialias: false, premultipliedAlpha: false,
-    preserveDrawingBuffer: true, powerPreference: 'low-power',
-  });
-  if (!gl) {
-    console.warn('TwinPlay background effect is unavailable; the rest of the app still works.');
-    return;
-  }
+// Decorative background only: the canvas never receives pointer events.
+const byId = (id) => document.getElementById(id);
+const canvas = byId('backgroundLattice');
+const enabledControl = byId('latticeEnabled');
+const playControl = byId('backgroundPlay');
+const message = byId('latticeMessage');
+const controls = {
+  pattern: byId('backgroundPattern'),
+  hue: byId('backgroundHue'),
+  size: byId('backgroundSize'),
+  spin: byId('backgroundSpin'),
+};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const settings = { pattern: 'lattice', hue: 220, size: 72, spin: 15, playing: true };
+const pointer = { x: 0, y: 0, strength: 0 };
+const target = { x: 0, y: 0, strength: 0 };
+let enabled = false;
+let enabledChosen = false;
+let settingsChosen = false;
+let context = null;
+let frame = 0;
+let last = 0;
+let time = 0;
+let sprite = null;
+let spriteKey = '';
+let saving = Promise.resolve();
 
-  function shader(type, source) {
-    const result = gl.createShader(type);
-    if (!result) {
-      console.warn('TwinPlay background effect could not allocate a shader.');
-      return null;
-    }
-    gl.shaderSource(result, source);
-    gl.compileShader(result);
-    if (gl.getShaderParameter(result, gl.COMPILE_STATUS)) return result;
-    console.warn('TwinPlay background effect could not start:', gl.getShaderInfoLog(result));
-    gl.deleteShader(result);
-    return null;
-  }
+// Simple original shapes, drawn inside a box from -50 to 50.
+const motifs = {
+  skulls(art) {
+    art.beginPath();
+    art.arc(0, -10, 30, 0, Math.PI * 2);
+    art.rect(-17, 10, 34, 24);
+    art.fill();
+    art.globalCompositeOperation = 'destination-out';
+    art.beginPath();
+    art.arc(-12, -8, 9, 0, Math.PI * 2);
+    art.arc(12, -8, 9, 0, Math.PI * 2);
+    art.moveTo(0, 2);
+    art.lineTo(5, 11);
+    art.lineTo(-5, 11);
+    art.fill();
+    art.fillRect(-8, 22, 3, 14);
+    art.fillRect(5, 22, 3, 14);
+  },
+  ducks(art) {
+    art.beginPath();
+    art.ellipse(-4, 13, 30, 19, 0, 0, Math.PI * 2);
+    art.fill();
+    art.beginPath();
+    art.arc(14, -14, 16, 0, Math.PI * 2);
+    art.fill();
+    art.beginPath();
+    art.moveTo(27, -18);
+    art.lineTo(45, -11);
+    art.lineTo(27, -6);
+    art.moveTo(-26, 2);
+    art.lineTo(-44, -8);
+    art.lineTo(-32, 16);
+    art.fill();
+    art.globalCompositeOperation = 'destination-out';
+    art.beginPath();
+    art.arc(18, -18, 3.5, 0, Math.PI * 2);
+    art.fill();
+  },
+  money(art) {
+    art.lineWidth = 5;
+    art.strokeRect(-42, -24, 84, 48);
+    art.beginPath();
+    art.arc(0, 0, 15, 0, Math.PI * 2);
+    art.stroke();
+    art.font = 'bold 24px sans-serif';
+    art.textAlign = 'center';
+    art.textBaseline = 'middle';
+    art.fillText('$', 0, 1);
+    art.fillRect(-33, -3, 7, 7);
+    art.fillRect(26, -3, 7, 7);
+  },
+  dinosaurs(art) {
+    art.beginPath();
+    art.ellipse(-2, 10, 25, 17, 0, 0, Math.PI * 2);
+    art.ellipse(31, -30, 13, 8, 0, 0, Math.PI * 2);
+    art.fill();
+    art.beginPath();
+    art.moveTo(8, 2);
+    art.lineTo(22, -34);
+    art.lineTo(33, -29);
+    art.lineTo(22, 10);
+    art.moveTo(-18, 0);
+    art.quadraticCurveTo(-36, 2, -48, 26);
+    art.quadraticCurveTo(-32, 18, -18, 22);
+    art.fill();
+    art.fillRect(-17, 20, 9, 22);
+    art.fillRect(7, 20, 9, 22);
+  },
+};
 
-  const vertex = shader(gl.VERTEX_SHADER, `
-    attribute vec2 position;
-    void main() { gl_Position = vec4(position, 0.0, 1.0); }
-  `);
-  const fragment = shader(gl.FRAGMENT_SHADER, `
-    precision mediump float;
-    uniform vec2 pointer;
-    uniform float cell;
-    uniform float strength;
-    uniform float ink;
-    uniform float opacity;
-    void main() {
-      vec2 delta = (gl_FragCoord.xy - pointer) / cell;
-      vec2 p = gl_FragCoord.xy / cell + delta * exp(-dot(delta, delta) * 0.18) * 0.4 * strength;
-      vec3 grid = abs(fract(vec3(p.x, 0.5 * p.x + 0.8660254 * p.y,
-        0.5 * p.x - 0.8660254 * p.y) + 0.5) - 0.5);
-      float distanceToLine = min(grid.x, min(grid.y, grid.z));
-      float line = 1.0 - smoothstep(0.5 / cell, 1.6 / cell, distanceToLine);
-      gl_FragColor = vec4(vec3(ink), line * opacity);
-    }
-  `);
-  if (!vertex || !fragment) return;
-  const program = gl.createProgram();
-  if (!program) {
-    console.warn('TwinPlay background effect could not allocate a program.');
-    return;
-  }
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.warn('TwinPlay background effect could not start:', gl.getProgramInfoLog(program));
-    return;
-  }
-  gl.useProgram(program);
-  const buffer = gl.createBuffer();
-  if (!buffer) {
-    console.warn('TwinPlay background effect could not allocate a buffer.');
-    return;
-  }
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, 'position');
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-  const uniforms = Object.fromEntries(['pointer', 'cell', 'strength', 'ink', 'opacity']
-    .map((name) => [name, gl.getUniformLocation(program, name)]));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const current = { x: 0.5, y: 0.5, strength: 0 };
-  const target = { ...current };
-  let frame = 0;
-  let lost = false;
-  let enabled = false;
+const moving = () => settings.playing && !reduced.matches;
 
-  function schedule() {
-    if (enabled && !frame && !document.hidden && !lost) frame = requestAnimationFrame(render);
-  }
-  function render() {
-    frame = 0;
-    if (!enabled || document.hidden || lost) return;
-    const scale = Math.min(1, 1280 / innerWidth, 800 / innerHeight);
-    const width = Math.max(1, Math.round(innerWidth * scale));
-    const height = Math.max(1, Math.round(innerHeight * scale));
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-      gl.viewport(0, 0, width, height);
-    }
-    if (reduced.matches) {
-      current.strength = 0;
-    } else {
-      current.x += (target.x - current.x) * 0.2;
-      current.y += (target.y - current.y) * 0.2;
-      current.strength += (target.strength - current.strength) * 0.2;
-    }
-    gl.uniform2f(uniforms.pointer, current.x * width, current.y * height);
-    gl.uniform1f(uniforms.cell, 72 * scale);
-    gl.uniform1f(uniforms.strength, current.strength);
-    gl.uniform1f(uniforms.ink, document.documentElement.dataset.theme === 'light' ? 0 : 1);
-    gl.uniform1f(uniforms.opacity, reduced.matches ? 0.025 : 0.06);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!reduced.matches && (Math.abs(current.x - target.x) > 0.001
-      || Math.abs(current.y - target.y) > 0.001
-      || Math.abs(current.strength - target.strength) > 0.001)) schedule();
-  }
+function schedule() {
+  if (enabled && context && !frame && !document.hidden) frame = requestAnimationFrame(render);
+}
 
-  window.addEventListener('pointermove', (event) => {
-    if (!enabled || reduced.matches) return;
-    target.x = event.clientX / innerWidth;
-    target.y = 1 - event.clientY / innerHeight;
-    target.strength = 1;
-    schedule();
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => { target.strength = 0; schedule(); });
-  window.addEventListener('resize', schedule, { passive: true });
-  reduced.addEventListener('change', schedule);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && frame) { cancelAnimationFrame(frame); frame = 0; }
-    else schedule();
-  });
-  new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  canvas.addEventListener('webglcontextlost', () => {
-    lost = true;
-    if (frame) cancelAnimationFrame(frame);
-    console.warn('TwinPlay background effect stopped; playback is unaffected.');
-    latticeControl.checked = false;
-    latticeCanvas.hidden = true;
-    latticeMessage.textContent = 'Background effect stopped. Reopen TwinPlay to try again.';
-    latticeMessage.hidden = false;
-  });
-  return {
-    setRunning(value) {
-      if (value && lost) return false;
-      enabled = value;
-      if (!enabled && frame) { cancelAnimationFrame(frame); frame = 0; }
-      if (enabled) schedule();
-      return true;
-    },
+function warp(x, y, reach) {
+  const dx = pointer.x - x;
+  const dy = pointer.y - y;
+  const pull = Math.exp(-(dx * dx + dy * dy) / (2 * reach * reach)) * pointer.strength;
+  return [x + dx * pull * 0.45, y + dy * pull * 0.45, pull];
+}
+
+function drawLattice(width, height, color) {
+  const cell = settings.size;
+  const row = cell * 0.866;
+  const points = [];
+  for (let j = -1; j <= height / row + 1; j++) {
+    const line = [];
+    for (let i = -2; i <= width / cell + 1; i++) {
+      const x = i * cell + (j & 1 ? cell / 2 : 0);
+      const y = j * row;
+      const phase = time * (0.6 + settings.spin / 40) + x * 0.021 + y * 0.017;
+      line.push(warp(x + Math.cos(phase) * cell * 0.12, y + Math.sin(phase) * cell * 0.12, cell * 1.6));
+    }
+    points.push(line);
+  }
+  context.beginPath();
+  const edge = (from, to) => {
+    if (!from || !to) return;
+    context.moveTo(from[0], from[1]);
+    context.lineTo(to[0], to[1]);
   };
-}
-
-const latticeControl = document.getElementById('latticeEnabled');
-const latticeCanvas = document.getElementById('backgroundLattice');
-const latticeMessage = document.getElementById('latticeMessage');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let latticeEngine = null;
-let latticeChoice = false;
-let latticeSave = Promise.resolve();
-
-function setLattice(enabled) {
-  if (enabled && !latticeEngine) latticeEngine = startLattice();
-  const available = !enabled || (latticeEngine && latticeEngine.setRunning(true));
-  if (!enabled && latticeEngine) latticeEngine.setRunning(false);
-  latticeControl.checked = Boolean(enabled && available);
-  latticeCanvas.hidden = !latticeControl.checked;
-  latticeMessage.hidden = Boolean(available);
-  latticeMessage.textContent = available ? '' : 'Background effect unavailable on this device.';
-}
-
-latticeControl.addEventListener('change', () => {
-  latticeChoice = true;
-  setLattice(latticeControl.checked);
-  const choice = latticeControl.checked;
-  latticeSave = latticeSave.then(() => chrome.storage.local.set({ latticeEnabled: choice }))
-    .catch((error) => {
-      console.warn('TwinPlay could not save the background setting:', error);
-      latticeMessage.textContent = 'Couldn’t save the background setting.';
-      latticeMessage.hidden = false;
+  // Rows alternate by half a cell, so the two lower neighbours depend on the row.
+  points.forEach((line, index) => {
+    const shifted = (index - 1) & 1;
+    line.forEach((point, i) => {
+      edge(point, line[i + 1]);
+      edge(point, points[index + 1]?.[i]);
+      edge(point, points[index + 1]?.[shifted ? i + 1 : i - 1]);
     });
+  });
+  context.strokeStyle = color;
+  context.lineWidth = 1;
+  context.globalAlpha = 0.28;
+  context.stroke();
+}
+
+function drawMotifs(width, height, color, scale) {
+  const size = settings.size;
+  const key = [settings.pattern, color, size, scale].join();
+  if (key !== spriteKey) {
+    sprite = document.createElement('canvas');
+    sprite.width = sprite.height = Math.ceil(size * scale);
+    const art = sprite.getContext('2d');
+    art.translate(sprite.width / 2, sprite.height / 2);
+    art.scale(sprite.width / 100, sprite.width / 100);
+    art.fillStyle = art.strokeStyle = color;
+    motifs[settings.pattern](art);
+    spriteKey = key;
+  }
+  const gap = size * 1.65;
+  context.globalAlpha = 0.2;
+  for (let j = 0; j <= height / gap + 1; j++) {
+    for (let i = -1; i <= width / gap + 1; i++) {
+      const seed = i * 1.7 + j * 2.3;
+      const [x, y, pull] = warp(
+        i * gap + (j & 1 ? gap / 2 : 0) + Math.sin(time * 0.5 + seed) * size * 0.18,
+        j * gap + Math.cos(time * 0.4 + seed) * size * 0.18,
+        size * 2,
+      );
+      const side = size * (1 + pull * 0.3);
+      context.save();
+      context.translate(x, y);
+      context.rotate(time * settings.spin / 60 + pull * 0.8);
+      context.drawImage(sprite, -side / 2, -side / 2, side, side);
+      context.restore();
+    }
+  }
+}
+
+function render(now) {
+  frame = 0;
+  if (!enabled || document.hidden) return;
+  // About 30 frames a second is smooth enough and leaves time for video.
+  if (now - last < 30) { schedule(); return; }
+  if (moving()) time += Math.min(now - last, 100) / 1000;
+  last = now;
+  pointer.x += (target.x - pointer.x) * 0.25;
+  pointer.y += (target.y - pointer.y) * 0.25;
+  pointer.strength = reduced.matches ? 0 : pointer.strength + (target.strength - pointer.strength) * 0.2;
+  const scale = Math.min(1, 1280 / innerWidth, 800 / innerHeight);
+  const width = Math.max(1, Math.round(innerWidth * scale));
+  const height = Math.max(1, Math.round(innerHeight * scale));
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  context.setTransform(scale, 0, 0, scale, 0, 0);
+  context.globalAlpha = 1;
+  context.clearRect(0, 0, innerWidth, innerHeight);
+  const lightness = document.documentElement.dataset.theme === 'light' ? 34 : 68;
+  const color = `hsl(${settings.hue}, 60%, ${lightness}%)`;
+  if (settings.pattern === 'lattice') drawLattice(innerWidth, innerHeight, color);
+  else drawMotifs(innerWidth, innerHeight, color, scale);
+  const settling = !reduced.matches && (Math.abs(pointer.x - target.x) > 0.5
+    || Math.abs(pointer.y - target.y) > 0.5
+    || Math.abs(pointer.strength - target.strength) > 0.01);
+  if (moving() || settling) schedule();
+}
+
+function stop() {
+  if (frame) cancelAnimationFrame(frame);
+  frame = 0;
+}
+
+function report(text, error) {
+  if (error) console.warn(`TwinPlay background: ${text}`, error);
+  message.textContent = text;
+  message.hidden = !text;
+}
+
+function show() {
+  playControl.textContent = reduced.matches ? 'Still (reduced motion)' : settings.playing ? 'Pause motion' : 'Play motion';
+  playControl.disabled = reduced.matches || !enabled;
+  for (const [name, control] of Object.entries(controls)) control.value = settings[name];
+}
+
+function setEnabled(value) {
+  if (value && !context) context = canvas.getContext('2d');
+  enabled = Boolean(value && context);
+  report(value && !context ? 'Background unavailable on this device.' : '');
+  enabledControl.checked = enabled;
+  canvas.hidden = !enabled;
+  document.body.classList.toggle('has-background', enabled);
+  if (enabled) schedule();
+  else stop();
+  show();
+}
+
+function save(values) {
+  saving = saving.then(() => chrome.storage.local.set(values))
+    .catch((error) => report('Couldn’t save the background setting.', error));
+}
+
+function change(name, value) {
+  settingsChosen = true;
+  settings[name] = value;
+  show();
+  schedule();
+  save({ background: { ...settings } });
+}
+
+enabledControl.addEventListener('change', () => {
+  enabledChosen = true;
+  setEnabled(enabledControl.checked);
+  save({ latticeEnabled: enabledControl.checked });
 });
-chrome.storage.local.get('latticeEnabled').then(({ latticeEnabled }) => {
-  if (latticeChoice) return;
-  latticeChoice = typeof latticeEnabled === 'boolean';
-  setLattice(latticeChoice ? latticeEnabled : !reducedMotion.matches);
-}).catch((error) => {
-  console.warn('TwinPlay could not load the background setting:', error);
-  if (latticeChoice) return;
-  latticeMessage.textContent = 'Couldn’t load the background setting.';
-  latticeMessage.hidden = false;
+playControl.addEventListener('click', () => change('playing', !settings.playing));
+controls.pattern.addEventListener('change', () => change('pattern', controls.pattern.value));
+for (const name of ['hue', 'size', 'spin']) {
+  controls[name].addEventListener('input', () => change(name, Number(controls[name].value)));
+}
+
+// Capture phase, so the pattern follows the pointer over any control or card.
+window.addEventListener('pointermove', (event) => {
+  if (!enabled || reduced.matches) return;
+  if (!pointer.strength) Object.assign(pointer, { x: event.clientX, y: event.clientY });
+  Object.assign(target, { x: event.clientX, y: event.clientY, strength: 1 });
+  schedule();
+}, { passive: true, capture: true });
+document.documentElement.addEventListener('pointerleave', () => { target.strength = 0; schedule(); });
+window.addEventListener('resize', schedule, { passive: true });
+document.addEventListener('visibilitychange', () => (document.hidden ? stop() : schedule()));
+new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+reduced.addEventListener('change', () => {
+  if (!enabledChosen) setEnabled(!reduced.matches);
+  else { show(); schedule(); }
 });
-reducedMotion.addEventListener('change', () => {
-  if (!latticeChoice) setLattice(!reducedMotion.matches);
-});
+
+chrome.storage.local.get(['latticeEnabled', 'background']).then(({ latticeEnabled, background }) => {
+  if (!settingsChosen && background) {
+    if (background.pattern === 'lattice' || Object.hasOwn(motifs, background.pattern)) {
+      settings.pattern = background.pattern;
+    }
+    for (const name of ['hue', 'size', 'spin']) {
+      if (Number.isFinite(background[name])) {
+        settings[name] = Math.min(Number(controls[name].max), Math.max(Number(controls[name].min), background[name]));
+      }
+    }
+    if (typeof background.playing === 'boolean') settings.playing = background.playing;
+  }
+  if (!enabledChosen) {
+    enabledChosen = typeof latticeEnabled === 'boolean';
+    setEnabled(enabledChosen ? latticeEnabled : !reduced.matches);
+  } else {
+    show();
+    schedule();
+  }
+}).catch((error) => report('Couldn’t load the background setting.', error));
