@@ -174,17 +174,43 @@ for (const [id, isOn, onWords, offWords] of [
 const egg = document.getElementById('egg');
 const eggToggle = document.getElementById('twins');
 const eggDancer = document.getElementById('eggDancer');
+const eggCup = egg.querySelector('.egg-cup');
+const eggCupLabel = eggCup.querySelector('small');
 const eggImage = eggDancer.querySelector('img');
 const eggMascot = eggImage.src;
 const eggVideo = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 const eggGif = 'https://media1.tenor.com/m/JKqs7cUyi9gAAAAC/rick-astley-dance.gif';
+const eggPrizes = ['Popcorn Cup', 'Buffering Cup', 'Golden Remote'];
+const eggXTime = 3.6;
+const eggYTime = 6;
+egg.style.setProperty('--egg-x-time', `${eggXTime}s`);
+egg.style.setProperty('--egg-y-time', `${eggYTime}s`);
 eggImage.onerror = () => { if (eggImage.src === eggGif) eggImage.src = eggMascot; };
 let openingEgg = false;
 let eggWindow;
 let eggTab;
 
+function placeEggCup(bounce) {
+  // Mirror the alternating Y animation to find Rick's height at the next side-wall bounce.
+  const phase = (bounce * eggXTime / eggYTime) % 2;
+  eggCup.style.setProperty('--cup-depth', 1 - Math.abs(phase - 1));
+  eggCup.classList.toggle('egg-cup-left', bounce % 2 === 0);
+  eggCupLabel.textContent = eggPrizes[(bounce - 1) % eggPrizes.length];
+}
+
+eggDancer.addEventListener('animationiteration', (event) => {
+  if (event.animationName !== 'egg-x' || egg.hidden || reduced.matches) return;
+  const hit = eggCup.cloneNode(true);
+  hit.classList.add('egg-cup-hit');
+  hit.addEventListener('animationend', () => hit.remove(), { once: true });
+  eggCup.before(hit);
+  placeEggCup(Math.round(event.elapsedTime / eggXTime) + 1);
+});
+
 function showEgg(visible) {
   if (!visible && document.activeElement === eggDancer) eggToggle.focus();
+  egg.querySelector('.egg-cup-hit')?.remove();
+  if (visible && !reduced.matches) placeEggCup(1);
   egg.hidden = !visible;
   eggToggle.setAttribute('aria-expanded', String(visible));
   eggImage.src = visible && !reduced.matches ? eggGif : eggMascot;
