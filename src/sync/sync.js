@@ -197,10 +197,25 @@ export async function setPlaying(playing) {
   waitForPlayersToCatchUp();
   await Promise.all(chosenVideos().map((video) =>
     send(video, playing && hasContentNow(video) ? { play: true } : { pause: true })));
+  if (!playing) await confirmPaused();
 
   // Note exactly where we stopped (the clock may be a fraction of a second old).
   const leader = playing ? null : leaderOf(chosenVideos().filter((video) => video.status && hasContentNow(video)));
   if (leader) session.position = leader.status.time - leader.offset;
+}
+
+// A pause that didn't take gets one more try, then the user is told.
+async function confirmPaused() {
+  await Promise.all(chosenVideos().map(async (video) => {
+    if (video.status?.paused) return;
+    await send(video, { pause: true });
+    if (video.status?.paused) return;
+    // Still owed a pause, so its playing isn't mistaken for the user pressing play.
+    video.shouldBePlaying = true;
+    session.message = video.status
+      ? 'One video didn’t pause. Pause it in its own player.'
+      : disconnectMessage(video.source);
+  }));
 }
 
 export const togglePlay = () => setPlaying(!session.playing);
@@ -325,7 +340,10 @@ async function watchWhilePaused() {
   if (!playersHaveCaughtUp()) return;
   const current = chosenVideos().filter(hasContentNow);
   // Someone pressed play inside one of the players: start the others too.
-  if (current.some((video) => !video.status.paused)) {
+  for (const video of current) {
+    if (video.status.paused) video.shouldBePlaying = false;
+  }
+  if (current.some((video) => !video.status.paused && !video.shouldBePlaying)) {
     await setPlaying(true);
     return;
   }
@@ -377,7 +395,9 @@ async function keepPlayingInSync(secondsPassed) {
     if (!hasContentNow(video)) {
       if (!video.status.paused) await send(video, { pause: true });
     } else if (video.status.paused) {
-      await start(video);
+      // Just after a play or seek, a video we started may have been paused by
+      // the user. Don't restart it; step 2 pauses the rest once things settle.
+      if (!video.shouldBePlaying || playersHaveCaughtUp()) await start(video);
     } else if (leader && video !== leader && video.status.seekable && playersHaveCaughtUp()) {
       await correctDrift(video, leader.status.speed);
     }

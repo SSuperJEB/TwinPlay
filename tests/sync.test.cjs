@@ -79,6 +79,32 @@ test('buffering holds ready videos and resumes after the slow player is ready', 
   assert.equal(states.get(1).paused, false);
 });
 
+test('pausing one player right after syncing pauses both and keeps position and offset', async () => {
+  const { sync, states } = await setup();
+  sync.session.ignorePlayerChangesUntil = Date.now() + 10000;
+  states.get(1).paused = true;
+  await sync.update();
+  assert.equal(states.get(1).paused, true);
+  sync.session.ignorePlayerChangesUntil = 0;
+  await sync.update();
+  assert.equal(sync.session.playing, false);
+  assert.equal(states.get(1).paused, true);
+  assert.equal(states.get(2).paused, true);
+  assert.equal(sync.session.position, 11);
+  assert.equal(states.get(2).time, 12);
+});
+
+test('a player that ignores pause is reported and does not restart the others', async () => {
+  const { sync, states } = await setup();
+  Object.defineProperty(states.get(2), 'paused', { get: () => false, set() {}, enumerable: true });
+  await sync.setPlaying(false);
+  sync.session.ignorePlayerChangesUntil = 0;
+  await sync.update();
+  assert.match(sync.session.message, /didn’t pause/);
+  assert.equal(sync.session.playing, false);
+  assert.equal(states.get(1).paused, true);
+});
+
 test('drift correction seeks a video that falls far behind', async () => {
   const { sync, states, commands } = await setup();
   states.get(2).time = 3;
