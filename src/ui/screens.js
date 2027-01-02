@@ -3,6 +3,9 @@
 //
 // draw() is given one entry per card: { id, name, color, player, stream, box }
 
+// Which view buttons apply. Any picture can be cropped; only a live view has sharing to stop.
+export const viewOptions = ({ player, stream }) => ({ crop: Boolean(player || stream), stop: Boolean(stream) });
+
 export function createScreens(box, { onTouch, onError, onStopSharing }) {
   const figures = new Map(); // id -> the figure on screen
   let order = [];
@@ -194,7 +197,7 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
         <span class="screen-handle" title="Drag onto another video to move it"></span>
         <span class="screen-controls">
           <button class="stop-share" type="button" title="Ends this live view. The sound wave collected so far is kept." hidden>Stop sharing</button>
-          <button class="crop-start" type="button" title="Crop this live view" hidden>Crop</button>
+          <button class="crop-start" type="button" title="Crop this video" hidden>Crop</button>
           <button class="move-earlier" type="button" title="Move earlier">←</button>
           <button class="move-later" type="button" title="Move later">→</button>
           <button class="smaller" type="button" title="Make smaller">−</button>
@@ -276,7 +279,7 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
   function startCrop(id) {
     const video = lastVideos.find((each) => each.id === id);
     const figure = figures.get(id);
-    if (!video?.stream || !figure) return;
+    if (!video || !viewOptions(video).crop || !figure) return;
     editing?.editor.remove();
     const rect = { left: 0, top: 0, right: 0, bottom: 0, ...(crops.get(id) ?? video.box) };
     const editor = document.createElement('div');
@@ -285,8 +288,8 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
       <span class="crop-actions"><button type="button" class="crop-apply">Apply</button>
       <button type="button" class="crop-reset">Reset</button><button type="button" class="crop-cancel">Cancel</button></span>`;
     editing = { id, rect, editor };
+    (video.player ? figure : figure.querySelector('.live-frame')).append(editor);
     draw(lastVideos);
-    figure.querySelector('.live-frame').append(editor);
     const box = editor.querySelector('.crop-rect');
     const show = () => Object.assign(box.style, {
       left: `${rect.left * 100}%`, top: `${rect.top * 100}%`, right: `${rect.right * 100}%`, bottom: `${rect.bottom * 100}%`,
@@ -356,8 +359,9 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
       figure.querySelector('.screen-handle').textContent =
         video.player ? video.name : `${video.name} · live view of its tab`;
       const stop = figure.querySelector('.stop-share');
-      stop.hidden = !video.stream;
-      figure.querySelector('.crop-start').hidden = !video.stream || editing?.id === video.id;
+      const options = viewOptions(video);
+      stop.hidden = !options.stop;
+      figure.querySelector('.crop-start').hidden = !options.crop || editing?.id === video.id;
       stop.setAttribute('aria-label', `Stop sharing ${video.name}. Its sound wave is kept.`);
       for (const [selector, label] of [
         ['.move-earlier', 'Move earlier'], ['.move-later', 'Move later'],
@@ -371,8 +375,20 @@ export function createScreens(box, { onTouch, onError, onStopSharing }) {
         }
       }
       if (video.player) {
-        figure.style.setProperty('--player-aspect', (video.player.videoWidth || 16) / (video.player.videoHeight || 9));
+        const cut = editing?.id === video.id ? null : crops.get(video.id);
+        const wide = cut ? 1 - cut.left - cut.right : 1;
+        const high = cut ? 1 - cut.top - cut.bottom : 1;
+        figure.style.setProperty('--player-aspect',
+          (video.player.videoWidth || 16) * wide / ((video.player.videoHeight || 9) * high));
+        // Cuts only the picture, so the player's own controls stay whole.
+        video.player.style.objectViewBox = cut
+          ? `inset(${[cut.top, cut.right, cut.bottom, cut.left].map((side) => `${side * 100}%`).join(' ')})` : '';
         if (video.player.parentNode !== figure) figure.append(video.player);
+        if (editing?.id === video.id) {
+          const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = video.player;
+          Object.assign(editing.editor.style, { inset: 'auto', left: `${offsetLeft}px`, top: `${offsetTop}px`,
+            width: `${offsetWidth}px`, height: `${offsetHeight}px` });
+        }
         continue;
       }
       const view = liveView(figure);

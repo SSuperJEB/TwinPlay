@@ -357,7 +357,7 @@ button:active:not(:disabled) { translate: 0 1px; box-shadow: inset 0 2px 5px #00
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } #mascot img, #mascotBubble { animation: none !important; } }
 .screen .crop-start { opacity: 0; transition: opacity .15s var(--ease); }
 .screen:is(:hover, :focus-within) .crop-start { opacity: 1; }
-.crop-editor { position: absolute; inset: 0; z-index: 2; }
+.crop-editor { position: absolute; inset: 0; z-index: 2; overflow: hidden; }
 .crop-rect { position: absolute; cursor: move; touch-action: none; border: 2px solid var(--accent); box-shadow: 0 0 0 100vmax #0008; }
 .crop-corner { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); cursor: nwse-resize; }
 .crop-actions { position: absolute; left: 50%; bottom: 8px; translate: -50% 0; display: flex; gap: 4px; }
